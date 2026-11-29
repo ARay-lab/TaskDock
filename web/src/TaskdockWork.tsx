@@ -73,15 +73,32 @@ export function TaskdockWork({ task, onChanged, userOnly = false, onViewHistory 
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [contextOpen, setContextOpen] = useState(false);
+  const [feedbackLoaded, setFeedbackLoaded] = useState(false);
+  const [contextLoaded, setContextLoaded] = useState(false);
+  const hasItemAttachments = (task.checklist ?? []).some((item) => item.attachmentIds.length > 0);
 
   useEffect(() => {
+    const needAttachments = !userOnly || hasItemAttachments || feedbackOpen;
+    const needComments = userOnly && feedbackOpen;
+    const needArtifacts = userOnly && contextOpen;
+    if (!needAttachments && !needComments && !needArtifacts) return;
     const controller = new AbortController();
-    void Promise.all([listAttachments(task.id, controller.signal), listComments(task.id, controller.signal), listArtifacts(task.id, controller.signal)]).then(
-      ([files, notes, outputs]) => { setAttachments(files); setComments(notes); setArtifacts(outputs); },
+    void Promise.all([
+      needAttachments ? listAttachments(task.id, controller.signal) : Promise.resolve(null),
+      needComments ? listComments(task.id, controller.signal) : Promise.resolve(null),
+      needArtifacts ? listArtifacts(task.id, controller.signal) : Promise.resolve(null),
+    ]).then(
+      ([files, notes, outputs]) => {
+        if (files) setAttachments(files);
+        if (notes) { setComments(notes); setFeedbackLoaded(true); }
+        if (outputs) { setArtifacts(outputs); setContextLoaded(true); }
+      },
       (cause: Error) => { if (cause.name !== "AbortError") setError(cause.message); },
     );
     return () => controller.abort();
-  }, [task.id, task.activityKey]);
+  }, [task.id, task.activityKey, userOnly, hasItemAttachments, feedbackOpen, contextOpen]);
 
   async function run(action: () => Promise<Task | void>) {
     if (saving.current) return;
@@ -123,16 +140,16 @@ export function TaskdockWork({ task, onChanged, userOnly = false, onViewHistory 
       <label>添加清单项<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例如：试玩角色切换，确认待命状态保留" maxLength={1000} required disabled={busy} /></label>
       <div className="taskdock-work-actions"><label>执行者<select value={executor} onChange={(event) => setExecutor(event.target.value as ChecklistItem["executor"])} disabled={busy}><option value="user">我做</option><option value="agent">Agent 做</option></select></label><label className="taskdock-ready"><input type="checkbox" checked={ready} onChange={(event) => setReady(event.target.checked)} disabled={busy} />现在可以开始</label><button type="submit" disabled={busy || !title.trim()}>添加</button></div>
     </form></details>
-    <details className="taskdock-context" open={userOnly || undefined}><summary>反馈与素材</summary>
-      <div className="taskdock-recent-heading"><span>最近 {Math.min(3, comments.length)} 条评论</span>{onViewHistory && <button type="button" onClick={onViewHistory}>查看完整历史</button>}</div>
+    {userOnly ? <details className="taskdock-context" open={feedbackOpen} onToggle={(event) => setFeedbackOpen(event.currentTarget.open)}><summary>反馈与素材</summary>
+      <div className="taskdock-recent-heading"><span>{feedbackLoaded ? `最近 ${Math.min(3, comments.length)} 条评论` : "加载评论中…"}</span>{onViewHistory && <button type="button" onClick={onViewHistory}>查看完整历史</button>}</div>
       {comments.slice(-3).map((comment) => <article className="taskdock-remark" key={comment.id}><small>{comment.authorName} · {new Date(comment.createdAt).toLocaleString()}</small><MarkdownDocument value={comment.body} /></article>)}
       <form onSubmit={(event) => { event.preventDefault(); void run(async () => { await createComment(task.id, remark); setRemark(""); }); }}>
         <label>任务备注<textarea value={remark} onChange={(event) => setRemark(event.target.value)} rows={3} placeholder="记录测试现象、准备进度或素材所在路径" disabled={busy} /></label>
         <div className="taskdock-work-actions"><button type="submit" disabled={busy || !remark.trim()}>添加备注</button><label className="taskdock-upload">上传任务素材<input type="file" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void run(async () => { await uploadAttachment(task.id, file, "attachment"); }); event.target.value = ""; }} /></label></div>
       </form>
       <WorkAttachments attachments={attachments} />
-    </details>
-    {userOnly && <details className="taskdock-context"><summary>任务说明与 Agent 产出</summary><MarkdownDocument value={task.description || "暂无说明"} />{artifacts.map((artifact) => <article className="agentboard-artifact" key={artifact.id}><strong>{artifact.title}</strong>{artifact.content && <MarkdownDocument value={artifact.content} />}{artifact.attachmentId ? <a href={resolveTaskboardUrl(`/api/attachments/${encodeURIComponent(artifact.attachmentId)}/download`)}>下载产出</a> : artifact.url && /^https?:\/\//.test(artifact.url) ? <a href={artifact.url} target="_blank" rel="noopener noreferrer">查看产出</a> : null}</article>)}</details>}
+    </details> : onViewHistory ? <div className="taskdock-work-history-link"><span>如需补充讨论或查看变更记录，请在历史分区发表评论。</span><button type="button" onClick={onViewHistory}>前往历史与评论</button></div> : null}
+    {userOnly && <details className="taskdock-context" open={contextOpen} onToggle={(event) => setContextOpen(event.currentTarget.open)}><summary>任务说明与 Agent 产出</summary><MarkdownDocument value={task.description || "暂无说明"} />{!contextLoaded ? <p className="taskdock-muted">加载产出中…</p> : artifacts.map((artifact) => <article className="agentboard-artifact" key={artifact.id}><strong>{artifact.title}</strong>{artifact.content && <MarkdownDocument value={artifact.content} />}{artifact.attachmentId ? <a href={resolveTaskboardUrl(`/api/attachments/${encodeURIComponent(artifact.attachmentId)}/content`)} target="_blank" rel="noopener noreferrer">查看产出 ↗</a> : artifact.url && /^https?:\/\//.test(artifact.url) ? <a href={artifact.url} target="_blank" rel="noopener noreferrer">查看产出 ↗</a> : null}</article>)}</details>}
   </div>;
 }
 
@@ -147,7 +164,7 @@ function PersonalTask({ task, onChanged, onOpen }: { task: Task; onChanged: (tas
   }
   return <article className="taskdock-personal-task">
     <header><div><small>{task.identifier} · {taskExecutor(task) === "user" ? "我负责" : "Agent 负责"}</small><h2>{task.title}</h2></div><button type="button" onClick={() => onOpen(task)}>打开完整任务</button></header>
-    {taskExecutor(task) === "user" && <label className="taskdock-personal-status">任务状态<select aria-label={`${task.identifier} 任务状态`} value={task.status} disabled={busy} onChange={(event) => void changeStatus(event.target.value as Task["status"])}>{["backlog", "todo", "in_progress", "in_review", "done", "blocked", "canceled"].map((status) => <option key={status} value={status}>{status === "todo" ? "待办" : taskStatusLabel("zh", status as Task["status"])}</option>)}</select></label>}
+    {taskExecutor(task) === "user" && <label className="taskdock-personal-status">任务状态<select aria-label={`${task.identifier} 任务状态`} value={task.status} disabled={busy} onChange={(event) => void changeStatus(event.target.value as Task["status"])}>{["backlog", "todo", "in_progress", "in_review", "done", "blocked", "canceled"].map((status) => <option key={status} value={status}>{taskStatusLabel("zh", status as Task["status"])}</option>)}</select></label>}
     {error && <p role="alert" className="agentboard-error">{error}</p>}
     <TaskdockWork task={task} onChanged={onChanged} onViewHistory={() => onOpen(task, "history")} userOnly />
   </article>;

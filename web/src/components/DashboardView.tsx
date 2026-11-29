@@ -727,7 +727,9 @@ export function DashboardView({
 
   const summaryBody = isAllProjects
     ? text(
-        `所有项目共有 ${tasks.length} 个议题，${completedTasks.length} 个已完成，${activeTasks.length} 个尚未结束；当前 ${tasks.filter((task) => task.status === "blocked").length} 个遇到阻碍，${overdueTasks.length} 个已逾期。`,
+        taskdockMode
+          ? `所有项目共有 ${tasks.length} 个任务，${completedTasks.length} 个已完成，${activeTasks.length} 个尚未结束；当前 ${tasks.filter((task) => task.status === "blocked").length} 个遇到阻碍，${overdueTasks.length} 个已逾期。`
+          : `所有项目共有 ${tasks.length} 个议题，${completedTasks.length} 个已完成，${activeTasks.length} 个尚未结束；当前 ${tasks.filter((task) => task.status === "blocked").length} 个遇到阻碍，${overdueTasks.length} 个已逾期。`,
         `Across all projects, ${tasks.length} issues are tracked: ${completedTasks.length} completed and ${activeTasks.length} still open; ${tasks.filter((task) => task.status === "blocked").length} are blocked and ${overdueTasks.length} overdue.`,
       )
     : summaryOverride ?? projectSummary?.summary
@@ -754,6 +756,21 @@ export function DashboardView({
     `${greeting}, ${currentUser.name}. Today is ${summaryDate}. ${summaryBody}`,
   );
   const summaryReady = isAllProjects || summaryOverride !== undefined || projectSummary !== null || summaryLoadFailed;
+  const nonCanceledCount = tasks.filter((task) => task.status !== "canceled").length;
+  const completionCaption = taskdockMode
+    ? projectCompletion.parentCount > 0
+      ? projectCompletion.parentCount === nonCanceledCount
+        ? `${completedTasks.length} / ${projectCompletion.parentCount} 个任务已完成`
+        : `${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层任务完成 · ${completedTasks.length} 个任务已完成`
+      : "暂无可计算的任务"
+    : text(
+        projectCompletion.parentCount > 0
+          ? `${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层议题完成 · ${completedTasks.length} 个议题已完成`
+          : "暂无可计算的议题",
+        projectCompletion.parentCount > 0
+          ? `${projectCompletion.completedParents}/${projectCompletion.parentCount} top-level issues complete · ${completedTasks.length} issues complete`
+          : "No issues to calculate",
+      );
 
   return (
     <div className="dashboard-view">
@@ -763,14 +780,7 @@ export function DashboardView({
             <h1>{text("项目完成度", "Project completion")}</h1>
             <div className="dashboard-hero-value">
               <strong>{projectCompletion.percentage}%</strong>
-              <span>{text(
-                projectCompletion.parentCount > 0
-                  ? `${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层议题完成 · ${completedTasks.length} 个议题已完成`
-                  : "暂无可计算的议题",
-                projectCompletion.parentCount > 0
-                  ? `${projectCompletion.completedParents}/${projectCompletion.parentCount} top-level issues complete · ${completedTasks.length} issues complete`
-                  : "No issues to calculate",
-              )}</span>
+              <span>{completionCaption}</span>
             </div>
           </header>
 
@@ -836,14 +846,20 @@ export function DashboardView({
                   onClick={() => onOpenTask(task)}
                   key={task.id}
                 >
-                  <span className="dashboard-attention-mark" aria-hidden="true">
-                    {presentations[task.id]?.unread && <i />}
-                  </span>
+                  {taskdockMode ? (
+                    <span className={`dashboard-attention-status status-${task.status}`}>
+                      {taskStatusLabel(language, task.status)}
+                    </span>
+                  ) : (
+                    <span className="dashboard-attention-mark" aria-hidden="true">
+                      {presentations[task.id]?.unread && <i />}
+                    </span>
+                  )}
                   <strong>{task.title}</strong>
-                  <small>ID: {task.externalKey ?? task.identifier}</small>
+                  <small>{taskdockMode ? (task.externalKey ?? task.identifier) : `ID: ${task.externalKey ?? task.identifier}`}</small>
                 </button>
               )) : (
-                <div className="dashboard-empty">{text("当前没有需要关注的议题", "No issues need attention")}</div>
+                <div className="dashboard-empty">{taskdockMode ? "当前没有待确认或阻塞的任务" : text("当前没有需要关注的议题", "No issues need attention")}</div>
               )}
             </div>
           </section>
@@ -865,13 +881,13 @@ export function DashboardView({
                       onOpenTask(task);
                     }}
                   >
-                    <small>ID: {task.externalKey ?? task.identifier}</small>
+                    <small>{taskdockMode ? (task.externalKey ?? task.identifier) : `ID: ${task.externalKey ?? task.identifier}`}</small>
                     <strong>{task.title}</strong>
                   </button>
                   <div className="dashboard-running-footer">
                     <span className="task-processing is-running">
                       <img className="task-processing-glyph" src={processingAnimation} alt="" aria-hidden="true" />
-                      <span className="task-processing-label">{text("正在处理…", "Processing…")}</span>
+                      <span className="task-processing-label">{taskdockMode && task.claimedBy?.name ? `${task.claimedBy.name} 处理中…` : text("正在处理…", "Processing…")}</span>
                     </span>
                     {!taskdockMode && <TaskConversationMenu
                       conversations={presentations[task.id].conversations}
@@ -905,7 +921,7 @@ export function DashboardView({
                       <span className="dashboard-role-copy">
                         <strong>{item.actor.name}</strong>
                         <small>{text(
-                          `${item.count} 个已完成议题`,
+                          `${item.count} 个已完成${taskdockMode ? "任务" : "议题"}`,
                           `${item.count} completed ${item.count === 1 ? "issue" : "issues"}`,
                         )}</small>
                       </span>
@@ -941,7 +957,7 @@ export function DashboardView({
                     <span style={{ gridRow: 4 }}>{text("三", "W")}</span>
                     <span style={{ gridRow: 6 }}>{text("五", "F")}</span>
                   </div>
-                  <div className="dashboard-contribution-grid" aria-label={text("过去一年议题贡献图", "Issue contributions over the past year")}>
+                  <div className="dashboard-contribution-grid" aria-label={taskdockMode ? "过去一年任务贡献图" : text("过去一年议题贡献图", "Issue contributions over the past year")}>
                     {contributionWeeks.flat().map((day) => {
                       const level = day.count === 0
                         ? 0
@@ -950,7 +966,7 @@ export function DashboardView({
                         <span
                           className={`dashboard-contribution-cell level-${level}${day.future ? " is-future" : ""}`}
                           title={day.future ? undefined : text(
-                            `${contributionDateFormatter.format(day.date)} · ${day.count} 个议题更新`,
+                            `${contributionDateFormatter.format(day.date)} · ${day.count} 个${taskdockMode ? "任务" : "议题"}更新`,
                             `${contributionDateFormatter.format(day.date)} · ${day.count} issue ${day.count === 1 ? "update" : "updates"}`,
                           )}
                           key={day.key}
@@ -986,10 +1002,10 @@ export function DashboardView({
                     aria-hidden="true"
                   />
                   <strong>{task.title}</strong>
-                  <time>ID: {task.externalKey ?? task.identifier} | {shortDate(task.dueDate!, locale)}</time>
+                  <time>{taskdockMode ? `${task.externalKey ?? task.identifier} · ${shortDate(task.dueDate!, locale)}` : `ID: ${task.externalKey ?? task.identifier} | ${shortDate(task.dueDate!, locale)}`}</time>
                 </button>
               )) : (
-                <div className="dashboard-empty">{text("近期没有到期议题", "No issues are due soon")}</div>
+                <div className="dashboard-empty">{taskdockMode ? "近期没有到期任务" : text("近期没有到期议题", "No issues are due soon")}</div>
               )}
             </div>
           </section>

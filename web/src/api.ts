@@ -657,6 +657,16 @@ export async function setTaskdockStatus(task: Task, status: TaskStatus): Promise
   })).task;
 }
 
+export async function patchTaskdockTask(
+  task: Task,
+  patch: Partial<Pick<TaskDraft, "status" | "priority" | "executor" | "startDate" | "dueDate">>,
+): Promise<Task> {
+  return (await request<{ task: Task }>(`/api/tasks/${encodeURIComponent(task.id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ version: task.version, ...patch }),
+  })).task;
+}
+
 export async function updateTask(task: Task, draft: TaskDraft, threadId?: string): Promise<Task> {
   const data = await request<{ task: Task }>(`/api/tasks/${encodeURIComponent(task.id)}`, {
     method: "PATCH",
