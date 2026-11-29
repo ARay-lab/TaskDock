@@ -1,452 +1,2200 @@
-.agentboard-app, .agentboard-login {
+/* TaskDock standalone workspace styles. Shared Codex surfaces retain their own tokens. */
+
+.agentboard-app,
+.agentboard-login {
   --bg: #111318;
   --header-bg: #111318;
-  --sidebar-bg: #17191f;
+  --sidebar-bg: #16181f;
   --surface: #1b1e25;
   --surface-raised: #22262f;
   --surface-muted: #252933;
   --surface-hover: #272c36;
-  --surface-active: #30303f;
+  --surface-active: #2e3142;
   --column-header: #1b1e25;
   --text-primary: #edf0f6;
   --text-secondary: #b1b8c8;
   --text-tertiary: #8b94a7;
   --text-quaternary: #697386;
-  --border: #2c313c;
+  --border: #2a2f3a;
   --border-strong: #3d4556;
   --accent: #aa98ff;
-  --accent-hover: #bbaaFF;
-  --accent-soft: #aa98ff18;
+  --accent-hover: #bbaaff;
+  --accent-soft: #aa98ff1a;
+  --priority-urgent: #f06a78;
+  --priority-high: #e9bd68;
+  --priority-medium: #8bb0f8;
+  --priority-low: #8b94a7;
+  --priority-none: #697386;
+  --status-backlog: #7e8699;
+  --status-todo: #aa98ff;
   --status-progress: #e9bd68;
   --status-review: #80a7f8;
   --status-done: #79cbb3;
-  --status-blocked: #ef8d98;
-  --card-shadow: 0 4px 12px #00000016;
+  --status-blocked: #ef7e8c;
+  --status-canceled: #747c8e;
+  --card-shadow: 0 2px 10px #0000001c;
   color: var(--text-primary);
   font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Focus & interactive consistency */
+.agentboard-app :is(button, a, input, select, textarea):focus-visible,
+.agentboard-login :is(button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* App shell & sidebar */
+.app-shell.agentboard-app {
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.agentboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 14px 16px;
+  border-right: 1px solid var(--border);
+  background: var(--sidebar-bg);
+  overflow-y: auto;
+}
+
+.agentboard-sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 8px 22px;
+  letter-spacing: -0.02em;
+}
+
+.agentboard-sidebar-brand strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+}
+
+.agentboard-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.agentboard-brand-caption {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.agentboard-sidebar nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.agentboard-sidebar-label {
+  margin: 20px 10px 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.agentboard-sidebar-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  min-height: 38px;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.agentboard-sidebar-item:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.agentboard-sidebar-item.active {
+  background: var(--accent-soft);
+  color: #d2c8ff;
+  font-weight: 600;
+}
+
+.agentboard-sidebar-item > :first-child,
+.agentboard-sidebar-item small {
+  flex: 0 0 auto;
+}
+
+.agentboard-sidebar-item svg {
+  color: var(--text-tertiary);
+}
+
+.agentboard-sidebar-item.active svg {
+  color: var(--accent);
+}
+
+.agentboard-sidebar-item > span:nth-child(2) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentboard-sidebar-item small {
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #ffffff0a;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.agentboard-sidebar-item.active small {
+  background: #aa98ff24;
+  color: #d2c8ff;
+}
+
+.agentboard-sidebar-empty {
+  padding: 4px 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.agentboard-sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.agentboard-sidebar-footer > span {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.agentboard-sidebar-footer strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agentboard-sidebar-footer p {
+  margin: 4px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+/* Workspace header & compact toolbar */
+.agentboard-app .workspace {
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.agentboard-app .agentboard-workspace-header {
+  flex: 0 0 58px;
+  height: 58px;
+  min-height: 58px;
+  max-height: none;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.agentboard-page-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.agentboard-page-heading h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+}
+
+.agentboard-heading-meta {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.taskdock-header-action {
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.taskdock-header-action:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.taskdock-header-action.active {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+  color: #d2c8ff;
+}
+
+.agentboard-app .board-toolbar {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 54px;
+  padding: 10px 28px;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.agentboard-app .view-tabs {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--sidebar-bg);
+}
+
+.agentboard-app .board-toolbar .view-tab {
+  width: auto;
+  height: auto;
+  min-height: 30px;
+  padding: 5px 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.agentboard-app .board-toolbar .view-tab:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.agentboard-app .board-toolbar .view-tab.active,
+.agentboard-app .board-toolbar .view-tab.active:hover {
+  border: 0;
+  background: var(--surface-active);
+  box-shadow: 0 1px 3px #0003;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.agentboard-tab-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffffff10;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-app .view-tab.active .agentboard-tab-count {
+  background: var(--accent-soft);
+  color: #d2c8ff;
+}
+
+.agentboard-app .toolbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agentboard-app .search-field {
+  width: 224px;
+  height: 34px;
+  min-width: 180px;
+  padding: 0 8px 0 10px;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-tertiary);
+  overflow: visible;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.agentboard-app .search-field:focus-within,
+.agentboard-app .search-field.has-value {
+  width: 224px;
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+}
+
+.agentboard-app .search-field:focus-within {
+  border-color: var(--accent);
+}
+
+.agentboard-app .search-field input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  opacity: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.agentboard-search-clear {
+  display: grid;
+  place-items: center;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.agentboard-search-clear:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.taskdock-status-filter select {
+  max-width: 132px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.taskdock-toolbar-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.taskdock-toolbar-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.taskdock-toolbar-toggle.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: #d2c8ff;
+}
+
+.agentboard-create-task,
+.agentboard-edit-task {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.agentboard-edit-task {
+  flex: none;
+}
+
+.agentboard-edit-task:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.agentboard-create-task,
+.agentboard-editor footer button[type="submit"],
+.agentboard-login button[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #171323;
+}
+
+.agentboard-create-task:hover:not(:disabled),
+.agentboard-editor footer button[type="submit"]:hover:not(:disabled),
+.agentboard-login button[type="submit"]:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.agentboard-refresh {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.agentboard-refresh:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.agentboard-editor button:disabled,
+.agentboard-create-task:disabled,
+.agentboard-edit-task:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Board view */
+.agentboard-app .agentboard-board-layout {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 28px 20px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.agentboard-app .agentboard-board-layout .board-scroll {
+  flex: 1 1 auto;
+  max-width: none;
+  overflow: auto;
+}
+
+.agentboard-app .agentboard-board-layout .board {
+  display: grid;
+  grid-template-columns: repeat(var(--taskdock-columns, 7), minmax(256px, 1fr));
+  align-items: start;
+  align-content: start;
+  grid-auto-rows: max-content;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  gap: 12px;
+}
+
+.agentboard-app .agentboard-board-layout .board-column {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  background: transparent;
+}
+
+.agentboard-app .agentboard-board-layout .board-column.is-secondary-column {
+  opacity: 0.86;
+}
+
+.agentboard-app .agentboard-board-layout .board-column.is-secondary-column:hover {
+  opacity: 1;
+}
+
+.agentboard-app .agentboard-board-layout .board-column.is-drop-target {
+  border-radius: 12px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.agentboard-app .agentboard-board-layout .board-column .column-header {
+  flex: 0 0 38px;
+  height: 38px;
+  margin-bottom: 10px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.agentboard-app .agentboard-board-layout .board-column .column-header::before {
+  display: none;
+}
+
+.agentboard-app .agentboard-board-layout .board-column.status-todo {
+  --column-status-color: var(--status-todo);
+}
+
+.agentboard-app .agentboard-board-layout .board-column.status-in_progress {
+  --column-status-color: var(--status-progress);
+}
+
+.agentboard-app .agentboard-board-layout .board-column.status-in_review {
+  --column-status-color: var(--status-review);
+}
+
+.agentboard-app .agentboard-board-layout .board-column.status-blocked {
+  --column-status-color: var(--status-blocked);
+}
+
+.agentboard-app .column-heading {
+  gap: 8px;
+  width: 100%;
+}
+
+.agentboard-app .column-heading h2 {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agentboard-app .board-column.is-secondary-column .column-heading h2 {
+  color: var(--text-secondary);
+}
+
+.agentboard-column-count {
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-app .agentboard-board-layout .column-list {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  gap: 10px;
+  padding: 0 1px 16px;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+}
+
+.agentboard-app .column-list .task-card {
+  gap: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+.agentboard-app .column-list .task-card:hover {
+  border-color: var(--border-strong);
+  background: #20242d;
+}
+
+.agentboard-readonly-card {
+  cursor: grab;
+}
+
+.agentboard-readonly-card:active {
+  cursor: grabbing;
+}
+
+.agentboard-readonly-card.is-dragging {
+  opacity: 0.45;
+}
+
+.agentboard-readonly-card.selected {
+  border-color: var(--accent);
+}
+
+.agentboard-app .card-topline {
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.agentboard-app .card-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agentboard-app .task-identifier {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
+}
+
+.agentboard-card-project {
+  max-width: 112px;
+  overflow: hidden;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentboard-app .column-list .task-card h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.5;
+}
+
+.agentboard-app .task-card-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
   line-height: 1.6;
-}
-.agentboard-create-task, .agentboard-edit-task { padding: 7px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer; }
-.agentboard-create-task { background: var(--accent); border-color: var(--accent); color: white; }
-.agentboard-task-heading { display: flex; align-items: center; gap: 16px; }
-.agentboard-task-heading h2 { flex: 1; overflow-wrap: anywhere; }
-.agentboard-edit-task { flex: none; }
-.agentboard-editor-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: #000a; }
-.agentboard-editor { width: min(100%, 620px); max-height: 90vh; overflow-y: auto; padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--dialog-shadow); }
-.agentboard-editor header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.agentboard-editor h2 { margin: 0; font-size: 19px; }
-.agentboard-editor header button { border: 0; background: transparent; color: var(--text-secondary); font-size: 24px; cursor: pointer; }
-.agentboard-editor form, .agentboard-editor label { display: grid; gap: 8px; }
-.agentboard-editor form { gap: 16px; }
-.agentboard-editor label { color: var(--text-secondary); font-size: 12px; }
-.agentboard-editor input, .agentboard-editor textarea, .agentboard-editor select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text-primary); font: inherit; line-height: 1.5; }
-.agentboard-editor textarea { resize: vertical; }
-.agentboard-editor footer { display: flex; justify-content: flex-end; gap: 10px; }
-.agentboard-editor footer button { padding: 8px 14px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text-primary); cursor: pointer; }
-.agentboard-editor footer button[type="submit"] { background: var(--accent); border-color: var(--accent); color: white; }
-.agentboard-editor button:disabled, .agentboard-create-task:disabled { opacity: .5; cursor: default; }
-.agentboard-attachments { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-.agentboard-attachments li { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 12px; }
-.agentboard-attachments li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.agentboard-attachments small { display: block; color: var(--text-tertiary); font-size: 10px; }
-.agentboard-attachments a { flex: none; color: var(--accent); }
-.agentboard-detail .issue-description-document { min-width: 0; overflow-wrap: anywhere; }
-.agentboard-header-note { color: var(--text-tertiary); font-size: 11px; }
-.taskdock-header-action { margin-left: 10px; border: 0; background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; }
-.taskdock-header-action:hover { color: var(--text-primary); }
-.agentboard-project-menu { display: block; }
-.agentboard-project-menu .project-menu-list { max-height: 360px; overflow-y: auto; }
-.agentboard-board-layout { flex: 1; min-height: 0; padding: 0 16px 8px; }
-.agentboard-board-layout .board-scroll { max-width: none; }
-.agentboard-board-layout .board { grid-template-columns: repeat(var(--taskdock-columns, 3), minmax(0, 1fr)); min-width: 0; }
-.agentboard-readonly-card { cursor: default; }
-.agentboard-readonly-card.selected { border-color: var(--accent); }
-.agentboard-readonly-card .task-card-description { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-.agentboard-card-footer { display: flex; justify-content: space-between; gap: 8px; color: var(--text-tertiary); font-size: 10px; }
-.agentboard-refresh { width: 27px; height: 27px; border: var(--border-hairline) solid var(--border); border-radius: 7px; background: var(--surface); color: var(--text-secondary); font-size: 18px; cursor: pointer; }
-.agentboard-refresh:hover { background: var(--surface-hover); }
-.agentboard-list { flex: 1; min-height: 0; }
-.agentboard-list-row { width: 100%; color: var(--text-secondary); text-align: left; cursor: pointer; }
-.agentboard-list-row .agentboard-list-agent { margin-left: auto; color: var(--text-secondary); font-size: 11px; }
-.agentboard-detail-backdrop { position: fixed; inset: 0; display: flex; justify-content: flex-end; background: #0009; z-index: 50; }
-.agentboard-detail { width: min(100%, 660px); height: 100%; overflow-y: auto; padding: 28px 36px; border-left: 1px solid var(--border); background: var(--bg); box-shadow: var(--dialog-shadow); }
-.agentboard-detail-head { display: flex; align-items: center; justify-content: space-between; color: var(--text-tertiary); font-size: 11px; }
-.agentboard-detail-head button { border: 0; background: transparent; color: var(--text-secondary); font-size: 24px; cursor: pointer; }
-.agentboard-detail h2 { margin: 20px 0; color: var(--text-primary); font-size: 23px; line-height: 1.35; }
-.agentboard-detail h3 { margin: 0 0 12px; color: var(--text-primary); font-size: 13px; }
-.agentboard-detail section { padding: 22px 0; border-top: 1px solid var(--border); }
-.agentboard-properties { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-.agentboard-properties span { padding: 6px 10px; border-radius: 6px; background: var(--surface-muted); color: var(--text-secondary); font-size: 11px; }
-.agentboard-body { margin: 8px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
-.agentboard-artifact, .agentboard-event { margin-bottom: 9px; padding: 13px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
-.agentboard-artifact > div:first-child { display: grid; gap: 5px; }
-.agentboard-artifact small, .agentboard-event small { color: var(--text-tertiary); }
-.agentboard-artifact a { display: inline-block; margin-top: 10px; color: var(--accent); }
-.agentboard-login { display: grid; min-height: 100vh; place-items: center; background: var(--bg); color: var(--text-primary); }
-.agentboard-login form { display: grid; width: min(90vw, 380px); gap: 15px; padding: 32px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--dialog-shadow); }
-.agentboard-brand { color: var(--text-primary); font-size: 19px; font-weight: 650; }
-.agentboard-login h1 { margin: 8px 0 0; font-size: 21px; }
-.agentboard-login p { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
-.agentboard-login label { font-size: 12px; font-weight: 600; }
-.agentboard-login input { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-primary); font: inherit; }
-.agentboard-login button { padding: 9px; border: 0; border-radius: 8px; background: var(--accent); color: white; cursor: pointer; }
-.agentboard-error { margin: 8px 16px; padding: 9px 12px; border-radius: 7px; background: var(--danger-soft); color: var(--danger); }
-.taskdock-settings { flex: 1; overflow-y: auto; padding: 28px 36px 60px; }
-.taskdock-settings-heading { margin-bottom: 26px; }
-.taskdock-settings-heading span { color: var(--text-tertiary); font-size: 11px; }
-.taskdock-settings-heading h1 { margin: 7px 0; font-size: 25px; }
-.taskdock-settings-heading p { color: var(--text-secondary); font-size: 12px; }
-.taskdock-onboarding { margin-bottom: 20px; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.taskdock-onboarding-head { display: flex; justify-content: space-between; align-items: start; gap: 20px; }
-.taskdock-onboarding h2 { margin: 0 0 7px; font-size: 15px; }
-.taskdock-onboarding p { margin: 0 0 15px; color: var(--text-secondary); font-size: 12px; }
-.taskdock-onboarding button { flex: none; padding: 8px 12px; border: 0; border-radius: 7px; background: var(--accent); color: white; cursor: pointer; }
-.taskdock-onboarding textarea { width: 100%; resize: vertical; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text-secondary); font-family: inherit; font-size: 12px; line-height: 1.6; }
-.taskdock-onboarding a { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 11px; }
-.taskdock-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
-.taskdock-settings-panel { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.taskdock-panel-title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
-.taskdock-panel-title h2 { margin: 0; font-size: 15px; }
-.taskdock-panel-title span, .taskdock-settings-item small, .taskdock-agent-item small { color: var(--text-tertiary); font-size: 11px; }
-.taskdock-form { display: grid; gap: 15px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
-.taskdock-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.taskdock-form label { display: grid; gap: 7px; color: var(--text-secondary); font-size: 11px; }
-.taskdock-form input:not([type="checkbox"]) { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text-primary); font: inherit; }
-.taskdock-form input:disabled { opacity: .6; }
-.taskdock-form fieldset { margin: 0; padding: 0; border: 0; }
-.taskdock-form legend { margin-bottom: 8px; color: var(--text-secondary); font-size: 11px; }
-.taskdock-project-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.taskdock-project-checks label { display: flex; align-items: center; gap: 5px; }
-.taskdock-form-actions, .taskdock-item-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-.taskdock-form button { justify-self: start; padding: 8px 12px; border: 0; border-radius: 7px; background: var(--accent); color: white; cursor: pointer; }
-.taskdock-form button.taskdock-secondary { border: 1px solid var(--border); background: transparent; color: var(--text-secondary); }
-.taskdock-form button:disabled, .taskdock-item-actions button:disabled { opacity: .5; cursor: default; }
-.taskdock-settings-list { display: grid; }
-.taskdock-settings-item, .taskdock-agent-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
-.taskdock-settings-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-.taskdock-settings-item strong, .taskdock-agent-heading strong { display: block; margin-bottom: 4px; font-size: 12px; }
-.taskdock-item-actions button, .taskdock-key-row button { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; }
-.taskdock-item-actions button:hover, .taskdock-key-row button:hover { background: var(--surface-hover); }
-.taskdock-item-actions button.taskdock-danger { color: var(--danger); }
-.taskdock-agent-heading, .taskdock-key-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.taskdock-agent-heading > div:first-child { min-width: 0; }
-.taskdock-agent-heading small { display: block; overflow-wrap: anywhere; }
-.taskdock-key-row { margin-top: 10px; color: var(--text-tertiary); font-size: 11px; }
-.taskdock-issued-key, .taskdock-notice { margin: 16px 0; padding: 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface-muted); color: var(--text-primary); }
-.taskdock-issued-key strong { font-size: 12px; }
-.taskdock-issued-key p { color: var(--text-secondary); font-size: 11px; }
-.taskdock-issued-key code { display: block; overflow-wrap: anywhere; padding: 8px; background: var(--bg); }
-.taskdock-issued-key button { margin-top: 8px; border: 0; background: transparent; color: var(--accent); cursor: pointer; }
-@media (max-width: 700px) { .agentboard-header-note { display: none; } .agentboard-detail { padding: 20px; } .agentboard-list-agent { display: none; } }
-@media (max-width: 900px) { .taskdock-settings-grid { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .taskdock-settings { padding: 18px; } .taskdock-form-row { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .taskdock-onboarding-head { display: block; } .taskdock-onboarding button { margin-bottom: 14px; } }
-
-.app-shell.agentboard-app { grid-template-columns: 232px minmax(0, 1fr); }
-.agentboard-sidebar { min-width: 0; padding: 18px 10px; border-right: 1px solid var(--border); background: var(--surface); overflow-y: auto; }
-.agentboard-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 2px 12px 24px; font-size: 16px; letter-spacing: -.02em; }
-.agentboard-brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 7px; background: var(--accent); color: white; font-size: 17px; }
-.agentboard-sidebar nav { display: grid; gap: 3px; }
-.agentboard-sidebar-label { margin: 22px 12px 7px; color: var(--text-tertiary); font-size: 10px; font-weight: 650; letter-spacing: .08em; }
-.agentboard-sidebar-item { display: flex; align-items: center; width: 100%; min-height: 36px; gap: 11px; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
-.agentboard-sidebar-item:hover { background: var(--surface-hover); color: var(--text-primary); }
-.agentboard-sidebar-item.active { background: var(--surface-active); color: var(--text-primary); font-weight: 650; }
-.agentboard-sidebar-item > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.agentboard-sidebar-item small { color: var(--text-tertiary); font-size: 10px; }
-.agentboard-nav-symbol { width: 16px; color: var(--accent); font-size: 17px; text-align: center; }
-.agentboard-project-dot { flex: none; width: 8px; height: 8px; margin: 0 4px; border-radius: 50%; background: var(--accent); }
-.agentboard-sidebar-empty { padding: 0 12px; color: var(--text-tertiary); font-size: 11px; line-height: 1.5; }
-.agentboard-workspace-header { flex-basis: 74px; height: 74px; padding: 0 28px; }
-.agentboard-page-heading h1 { margin: 0; font-size: 21px; line-height: 1.2; }
-.agentboard-page-heading p { margin: 5px 0 0; color: var(--text-tertiary); font-size: 11px; }
-.agentboard-workspace-header .taskdock-header-action { margin-left: 2px; padding: 7px 9px; font-size: 12px; }
-.agentboard-workspace-header .taskdock-header-action.active { color: var(--accent); }
-.agentboard-app .board-toolbar { padding-left: 28px; padding-right: 28px; }
-.agentboard-app .agentboard-board-layout { padding-left: 28px; padding-right: 28px; }
-.taskdock-settings { width: 100%; padding: 26px 28px 50px; }
-.taskdock-settings-heading { max-width: 1160px; margin: 0 auto 22px; }
-.taskdock-settings-heading h1 { margin: 0 0 6px; font-size: 20px; }
-.taskdock-settings-heading p { margin: 0; font-size: 12px; }
-.taskdock-settings-grid { max-width: 1160px; margin: auto; gap: 16px; }
-.taskdock-settings-panel { padding: 20px; }
-.taskdock-panel-title { padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-.taskdock-panel-title h2 { font-size: 14px; }
-.taskdock-form { padding-bottom: 18px; }
-.taskdock-form input:not([type="checkbox"]) { min-height: 36px; }
-.taskdock-settings-item, .taskdock-agent-item { padding: 14px 0; }
-.taskdock-settings-item:last-child, .taskdock-agent-item:last-child { border-bottom: 0; }
-.taskdock-issued-key { border-color: var(--accent); background: var(--surface-active); }
-.taskdock-issued-key code { padding: 11px; border-radius: 6px; font-size: 12px; user-select: all; }
-.taskdock-onboarding { max-width: 1160px; margin: 16px auto 0; padding: 0; }
-.taskdock-onboarding summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; color: var(--text-primary); font-size: 13px; font-weight: 650; cursor: pointer; list-style: none; }
-.taskdock-onboarding summary::-webkit-details-marker { display: none; }
-.taskdock-onboarding summary span { color: var(--text-tertiary); font-size: 11px; font-weight: 400; }
-.taskdock-onboarding-content { padding: 2px 20px 20px; border-top: 1px solid var(--border); }
-.taskdock-onboarding-head { align-items: center; margin: 16px 0 12px; }
-.taskdock-onboarding-head p { margin: 0; }
-.taskdock-prompt-options { display: flex; gap: 8px; margin-top: 16px; }
-.agentboard-app .taskdock-prompt-options button[aria-pressed="false"] { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
-@media (max-width: 1100px) { .taskdock-settings-grid { grid-template-columns: 1fr; } }
-@media (max-width: 700px) {
-  .app-shell.agentboard-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .agentboard-sidebar { padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
-  .agentboard-sidebar-brand { display: none; }
-  .agentboard-sidebar nav { display: flex; align-items: center; min-width: max-content; }
-  .agentboard-sidebar-label { margin: 0 4px 0 14px; }
-  .agentboard-sidebar-item { width: auto; min-height: 32px; }
-  .agentboard-sidebar-item small { display: none; }
-  .agentboard-sidebar-empty { display: none; }
-  .agentboard-app .workspace { height: 100%; }
-  .agentboard-workspace-header { padding: 0 16px; }
-  .agentboard-page-heading h1 { font-size: 17px; }
-  .agentboard-page-heading p { display: none; }
-  .agentboard-app .board-toolbar, .agentboard-app .agentboard-board-layout { padding-left: 12px; padding-right: 12px; }
-  .taskdock-settings { padding: 18px 14px 36px; }
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-/* TaskDock's standalone workspace. Shared Codex surfaces retain their own tokens. */
-.app-shell.agentboard-app { grid-template-columns: 248px minmax(0, 1fr); }
-.agentboard-sidebar { display: flex; flex-direction: column; padding: 28px 16px 20px; background: var(--sidebar-bg); }
-.agentboard-sidebar-brand { gap: 12px; padding: 0 8px 32px; }
-.agentboard-sidebar-brand strong { font-size: 20px; font-weight: 700; letter-spacing: -.6px; }
-.agentboard-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
-.agentboard-brand-caption { display: block; margin-top: 3px; font-size: 11px; font-weight: 400; color: var(--text-tertiary); }
-.agentboard-sidebar nav { overflow-y: auto; }
-.agentboard-sidebar-item { min-height: 44px; gap: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 4px; }
-.agentboard-sidebar-item.active { background: var(--accent-soft); color: #c7bbff; }
-.agentboard-sidebar-item svg { color: var(--text-tertiary); }
-.agentboard-sidebar-item.active svg { color: var(--accent); }
-.agentboard-sidebar-item small { min-width: 24px; text-align: center; padding: 0 5px; border-radius: 5px; background: #ffffff08; font-size: 11px; font-variant-numeric: tabular-nums; }
-.agentboard-sidebar-label { margin: 28px 12px 12px; color: var(--text-tertiary); font-size: 11px; letter-spacing: 1px; }
-.agentboard-sidebar-footer { margin-top: auto; padding: 20px 10px 2px; border-top: 1px solid var(--border); }
-.agentboard-sidebar-footer > span { color: var(--text-tertiary); font-size: 11px; }
-.agentboard-sidebar-footer strong { display: block; margin-top: 8px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
-.agentboard-sidebar-footer p { margin: 6px 0 0; font-size: 11px; color: var(--text-tertiary); }
-.agentboard-app .workspace { background: var(--bg); }
-.agentboard-app .agentboard-workspace-header { flex: 0 0 96px; min-height: 96px; max-height: none; height: 96px; padding: 0 36px; border-bottom: 1px solid var(--border); background: var(--bg); }
-.agentboard-page-heading h1 { font-size: 26px; font-weight: 650; letter-spacing: -.7px; }
-.agentboard-page-heading p { margin-top: 7px; font-size: 12px; }
-.agentboard-workspace-header .taskdock-header-action { padding: 8px 12px; border-radius: 7px; color: var(--text-secondary); }
-.agentboard-workspace-header .taskdock-header-action:hover { background: var(--surface-hover); color: var(--text-primary); }
-.agentboard-app .board-toolbar { flex: 0 0 auto; height: auto; min-height: 76px; padding: 18px 36px; gap: 16px; }
-.agentboard-app .view-tabs { gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 9px; background: var(--sidebar-bg); }
-.agentboard-app .view-tab { min-height: 32px; padding: 6px 15px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; font-size: 12px; color: var(--text-tertiary); }
-.agentboard-app .view-tab.active { background: var(--surface-active); color: var(--text-primary); box-shadow: 0 1px 4px #0002; }
-.agentboard-app .toolbar-tools { gap: 10px; }
-.agentboard-app .search-field { height: 36px; width: 206px; padding: 0 11px; gap: 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
-.agentboard-app .search-field input { width: 100%; font-size: 12px; }
-.agentboard-create-task, .agentboard-edit-task { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; }
-.agentboard-create-task, .agentboard-editor footer button[type="submit"], .agentboard-login button, .agentboard-app .taskdock-form > button, .agentboard-app .taskdock-onboarding button { background: var(--accent); color: #181326; border-color: var(--accent); }
-.agentboard-create-task:hover, .agentboard-editor footer button[type="submit"]:hover, .agentboard-login button:hover { background: var(--accent-hover); }
-.agentboard-refresh { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; }
-.agentboard-app .agentboard-board-layout { padding: 4px 36px 24px; }
-.agentboard-board-layout .board { grid-template-columns: repeat(var(--taskdock-columns, 3), minmax(0, 1fr)); min-width: 0; gap: 16px; }
-.agentboard-app .board-column { background: transparent; }
-.agentboard-app .column-header { height: 44px; padding: 0 6px; margin-bottom: 12px; border: 0; border-radius: 0; background: transparent; }
-.agentboard-app .column-heading { gap: 9px; width: 100%; }
-.agentboard-app .column-heading h2 { color: var(--text-secondary); font-size: 13px; font-weight: 600; }
-.agentboard-column-count { padding: 1px 7px; border: 1px solid var(--border); border-radius: 5px; color: var(--text-tertiary); font-size: 11px; font-variant-numeric: tabular-nums; }
-.agentboard-app .column-list { gap: 12px; padding: 0 1px 16px; background: transparent; border-radius: 0; }
-.agentboard-app .task-card { padding: 17px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--card-shadow); }
-.agentboard-app .task-card:hover { border-color: var(--border-strong); background: #20242d; }
-.agentboard-app .card-topline { justify-content: space-between; gap: 8px; margin-bottom: 11px; }
-.agentboard-app .task-identifier { color: var(--text-tertiary); font-size: 11px; letter-spacing: .3px; }
-.agentboard-app .task-card h3 { margin: 0 0 9px; color: var(--text-primary); font-size: 14px; font-weight: 550; line-height: 1.6; }
-.agentboard-app .task-card-description { margin: 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.7; -webkit-line-clamp: 2; }
-.agentboard-priority { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-secondary); }
-.agentboard-priority.priority-high, .agentboard-priority.priority-urgent { color: #e9bd68; }
-.agentboard-card-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 13px; }
-.agentboard-card-labels span { padding: 2px 7px; border: 1px solid #444055; border-radius: 5px; background: #aa98ff0a; color: #b7afcd; font-size: 10px; }
-.agentboard-card-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-tertiary); font-size: 11px; }
-.agentboard-assigned { color: #79cbb3; }
-.agentboard-app .column-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 170px; padding: 24px 12px; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-quaternary); }
-.agentboard-app .column-empty strong { font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
-.agentboard-app .column-empty span { font-size: 11px; }
-.agentboard-app .dashboard-view.dashboard-view { padding: 8px 24px 44px; }
-.agentboard-app .dashboard-overview { min-height: 148px; margin-bottom: 24px; gap: 28px; }
-.agentboard-app .dashboard-heading { min-height: 148px; padding: 12px 0; }
-.agentboard-app .dashboard-heading h1 { font-size: 20px; line-height: 1.4; letter-spacing: -.4px; }
-.agentboard-app .dashboard-hero-value { flex-wrap: wrap; gap: 8px 14px; }
-.agentboard-app .dashboard-hero-value strong { background: none; color: var(--accent); -webkit-text-fill-color: var(--accent); font-size: 60px; line-height: 1.1; letter-spacing: -3px; }
-.agentboard-app .dashboard-hero-value span { font-size: 11px; }
-.agentboard-app .dashboard-codex-summary { min-height: 116px; align-self: center; margin: 0; padding: 20px 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.agentboard-app .dashboard-summary-bubble { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.agentboard-app .dashboard-codex-summary p { font-size: 14px; line-height: 1.9; color: var(--text-secondary); }
-.agentboard-app .dashboard-codex-mark { display: none; }
-.agentboard-app .dashboard-metrics { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: none; }
-.agentboard-app .dashboard-metric { padding: 20px 24px; }
-.agentboard-app .dashboard-metric-value strong { font-size: 32px; font-weight: 600; }
-.agentboard-app .dashboard-metric-meter { height: 4px; flex-basis: 4px; }
-.agentboard-app .dashboard-analysis-heading { margin-top: 28px; }
-.agentboard-app .dashboard-analysis-heading h2 { font-size: 17px; letter-spacing: 0; }
-.agentboard-app .dashboard-grid { gap: 16px; }
-.agentboard-app .dashboard-panel { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: none; }
-.agentboard-app .dashboard-panel > header { min-height: 52px; padding: 16px 20px; font-size: 13px; }
-.agentboard-app .dashboard-primary-panel { min-height: 260px; height: 260px; }
-.agentboard-app .dashboard-empty { color: var(--text-tertiary); font-size: 12px; }
-.agentboard-app .dashboard-priority-row { font-size: 12px; }
-.agentboard-app .agentboard-list { padding: 4px 36px 24px; }
-.agentboard-app .issue-list-group { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-.agentboard-app .issue-list-group-header { padding: 14px 18px; background: var(--surface); font-size: 13px; }
-.agentboard-app .issue-list-row { min-height: 60px; padding: 14px 18px; background: transparent; }
-.agentboard-app .issue-list-title-cell { gap: 18px; }
-.agentboard-app .issue-list-title-cell strong { font-size: 13px; font-weight: 500; }
-.agentboard-app .issue-list-title-cell small { min-width: 62px; font-size: 11px; color: var(--text-tertiary); }
-.agentboard-app .agentboard-list-row time { font-size: 11px; }
-.agentboard-detail-backdrop, .agentboard-editor-backdrop { background: #06080dbc; }
-.agentboard-detail { width: min(100%, 740px); padding: 28px 40px; background: var(--bg); }
-.agentboard-detail-head { padding-bottom: 18px; border-bottom: 1px solid var(--border); font-size: 12px; }
-.agentboard-detail h2 { margin: 28px 0 22px; font-size: 27px; line-height: 1.5; letter-spacing: -.6px; }
-.agentboard-detail h3 { font-size: 14px; }
-.agentboard-detail section { padding: 28px 0; }
-.agentboard-detail .issue-description-document { font-size: 14px; line-height: 1.85; color: var(--text-secondary); user-select: text; }
-.agentboard-detail .issue-description-document h2 { font-size: 20px; }
-.agentboard-properties span { padding: 7px 11px; font-size: 12px; border: 1px solid var(--border); background: var(--surface); }
-.agentboard-artifact, .agentboard-event { padding: 18px; margin-bottom: 12px; border-radius: 10px; }
-.agentboard-editor { padding: 28px 32px; border-radius: 16px; background: var(--surface); }
-.agentboard-editor h2 { font-size: 23px; }
-.agentboard-editor label { gap: 9px; font-size: 13px; }
-.agentboard-editor form { gap: 20px; }
-.agentboard-editor input, .agentboard-editor textarea, .agentboard-editor select { padding: 11px 13px; border-radius: 8px; background: var(--bg); font-size: 14px; }
-.agentboard-editor footer { padding-top: 10px; }
-.agentboard-editor footer button { min-height: 38px; padding: 9px 18px; font-size: 13px; }
-.agentboard-editor :is(input, textarea, select):focus, .agentboard-login input:focus, .agentboard-app .taskdock-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.agentboard-app .taskdock-settings { padding: 24px 36px 48px; }
-.agentboard-app .taskdock-settings-panel { padding: 26px; }
-.agentboard-app .taskdock-panel-title h2 { font-size: 17px; }
-.agentboard-app .taskdock-form label { font-size: 12px; }
-.agentboard-app .taskdock-form input:not([type="checkbox"]) { min-height: 42px; font-size: 13px; }
-.agentboard-app .taskdock-settings-item strong, .agentboard-app .taskdock-agent-heading strong { font-size: 14px; }
-.agentboard-login { padding: 24px; }
-.agentboard-login form { width: min(100%, 440px); padding: 40px; gap: 20px; border-radius: 16px; background: var(--surface); box-shadow: 0 24px 80px #0004; }
-.agentboard-brand { display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 700; }
-.agentboard-eyebrow { margin-top: 14px; color: var(--accent); font-size: 10px; letter-spacing: 2px; }
-.agentboard-login h1 { margin: -8px 0 0; font-size: 29px; font-weight: 650; letter-spacing: -.7px; }
-.agentboard-login p { font-size: 14px; line-height: 1.8; }
-.agentboard-login input { min-height: 46px; }
-.agentboard-login button { min-height: 46px; font-size: 14px; font-weight: 650; }
-.agentboard-app .board-toolbar .view-tab { width: auto; padding: 6px 15px; }
-.agentboard-app .board-toolbar .view-tab.active { background: var(--surface-active); border: 0; }
-.agentboard-app .agentboard-board-layout .board-column .column-header { flex-basis: 44px; background: transparent; border-radius: 0; }
-.agentboard-app .agentboard-board-layout .board-column .column-header::before { display: none; }
-.agentboard-app .agentboard-board-layout .board { grid-template-columns: repeat(var(--taskdock-columns, 3), minmax(0, 1fr)); min-width: 0; }
-.agentboard-app .agentboard-board-layout .board-column { width: 100%; min-width: 0; max-width: none; }
-.agentboard-app .agentboard-board-layout .board-column.status-todo { --column-status-color: var(--accent); }
-.agentboard-app .agentboard-board-layout .board-column.status-in_progress { --column-status-color: var(--status-progress); }
-.agentboard-app .agentboard-board-layout .board-column.status-in_review { --column-status-color: var(--status-review); }
-.agentboard-app .column-list .column-empty { flex: 0 0 170px; }
-.agentboard-app .column-list .task-card { gap: 0; }
-.agentboard-app .column-list .task-card h3 { margin: 0 0 9px; }
+.agentboard-priority {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.agentboard-priority.priority-urgent {
+  color: var(--priority-urgent);
+}
+
+.agentboard-priority.priority-high {
+  color: var(--priority-high);
+}
+
+.agentboard-priority.priority-medium {
+  color: var(--priority-medium);
+}
+
+.agentboard-priority.priority-low {
+  color: var(--priority-low);
+}
+
+.agentboard-card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.agentboard-card-labels span,
+.agentboard-list-labels span {
+  padding: 1px 7px;
+  border: 1px solid #444055;
+  border-radius: 5px;
+  background: #aa98ff0d;
+  color: #c1b8db;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.agentboard-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.agentboard-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.agentboard-card-meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentboard-assigned {
+  color: var(--status-done);
+}
+
+.agentboard-user-owner {
+  color: #c7bbff;
+}
+
+.agentboard-checklist-pill {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-due-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.agentboard-due-pill.is-overdue {
+  background: #ef7e8c22;
+  color: var(--status-blocked);
+}
+
+.agentboard-card-footer time {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-app .column-list .column-empty {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 124px;
+  padding: 20px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--text-quaternary);
+}
+
+.agentboard-app .column-empty strong {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agentboard-app .column-empty span {
+  font-size: 11px;
+}
+
+.taskdock-view-empty {
+  padding: 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+/* List view */
+.agentboard-app .agentboard-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 14px 28px 24px;
+}
+
+.agentboard-app .issue-list-group {
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.agentboard-app .issue-list-group-header {
+  gap: 8px;
+  padding: 11px 16px;
+  background: var(--surface);
+  font-size: 13px;
+}
+
+.agentboard-app .issue-list-group-header strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agentboard-list-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+}
+
+.agentboard-list-count {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-app .agentboard-list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto max-content;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  gap: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.agentboard-app .agentboard-list-row:last-child {
+  border-bottom: 0;
+}
+
+.agentboard-app .issue-list-title-cell {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+
+.agentboard-app .issue-list-title-cell small {
+  flex: 0 0 auto;
+  min-width: 60px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.agentboard-app .issue-list-title-cell strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.agentboard-list-priority {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.agentboard-list-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.agentboard-list-labels {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.agentboard-list-row .agentboard-list-agent {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.agentboard-list-row .agentboard-list-agent.agentboard-assigned {
+  color: var(--status-done);
+}
+
+.agentboard-app .agentboard-list-row time {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Dashboard adaptation for TaskDock dark theme */
+:root[data-theme="dark"] .agentboard-app .dashboard-view.dashboard-view,
+.agentboard-app .dashboard-view.dashboard-view {
+  --dashboard-summary-text: var(--text-secondary);
+  --dashboard-other-label-color: #ffffff26;
+  --dashboard-contribution-1: color-mix(in srgb, var(--accent) 22%, var(--surface-muted));
+  --dashboard-contribution-2: color-mix(in srgb, var(--accent) 44%, var(--surface-muted));
+  --dashboard-contribution-3: color-mix(in srgb, var(--accent) 70%, var(--surface-muted));
+  --dashboard-contribution-4: var(--accent);
+  padding: 16px 16px 44px;
+}
+
+.agentboard-app .dashboard-overview {
+  min-height: 124px;
+  margin-bottom: 18px;
+  gap: 20px;
+}
+
+.agentboard-app .dashboard-heading {
+  min-height: 124px;
+  padding: 8px 0;
+}
+
+.agentboard-app .dashboard-heading h1 {
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+}
+
+.agentboard-app .dashboard-hero-value {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.agentboard-app .dashboard-hero-value strong {
+  background: none;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+  font-size: 52px;
+  line-height: 1.05;
+  letter-spacing: -2.4px;
+}
+
+.agentboard-app .dashboard-hero-value span {
+  font-size: 13px;
+}
+
+.agentboard-app .dashboard-codex-summary {
+  min-height: 100px;
+  align-self: center;
+  margin: 0;
+  padding: 18px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.agentboard-app .dashboard-summary-bubble {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.agentboard-app .dashboard-codex-summary p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.agentboard-app .dashboard-codex-mark {
+  display: none;
+}
+
+.agentboard-app .dashboard-metrics {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.agentboard-app .dashboard-metric {
+  padding: 18px 20px;
+}
+
+.agentboard-app .dashboard-metric.is-actionable {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agentboard-app .dashboard-metric.is-actionable:first-child {
+  border-left: 0;
+}
+
+.agentboard-app .dashboard-metric.is-actionable:hover {
+  background: var(--surface-hover);
+}
+
+.agentboard-app .dashboard-metric.is-actionable:focus-visible {
+  outline-offset: -4px;
+}
+
+.agentboard-app .dashboard-metric-label,
+.agentboard-app .dashboard-empty,
+.agentboard-app .dashboard-priority-row {
+  font-size: 13px;
+}
+
+.agentboard-app .dashboard-metric-value strong {
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.agentboard-app .dashboard-metric-meter {
+  height: 4px;
+  flex-basis: 4px;
+}
+
+.agentboard-app .dashboard-analysis-heading {
+  margin-top: 22px;
+}
+
+.agentboard-app .dashboard-analysis-heading h2 {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.agentboard-app .dashboard-grid {
+  gap: 14px;
+}
+
+.agentboard-app .dashboard-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.agentboard-app .dashboard-panel > header {
+  min-height: 48px;
+  padding: 12px 18px;
+  font-size: 13px;
+}
+
+.agentboard-app .dashboard-panel > header span {
+  font-size: 13px;
+}
+
+.agentboard-app .dashboard-primary-panel {
+  min-height: 256px;
+  height: 256px;
+}
+
+.agentboard-app .dashboard-empty {
+  color: var(--text-tertiary);
+}
+
+.agentboard-app .dashboard-attention-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.agentboard-app .dashboard-attention-row strong,
+.agentboard-app .dashboard-upcoming-row strong {
+  font-size: 13px;
+}
+
+.agentboard-app .dashboard-attention-row small,
+.agentboard-app .dashboard-upcoming-row time {
+  font-size: 11px;
+}
+
+.agentboard-app .dashboard-attention-status {
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.agentboard-app .dashboard-attention-status.status-in_review {
+  background: #80a7f81f;
+  color: var(--status-review);
+}
+
+.agentboard-app .dashboard-attention-status.status-blocked {
+  background: #ef7e8c1f;
+  color: var(--status-blocked);
+}
+
+.agentboard-app .dashboard-progress-legend .tone-started,
+.agentboard-app .dashboard-progress-line.tone-started,
+.agentboard-app .dashboard-progress-point.tone-started {
+  color: var(--accent);
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.agentboard-app .dashboard-progress-legend .tone-completed,
+.agentboard-app .dashboard-progress-line.tone-completed,
+.agentboard-app .dashboard-progress-point.tone-completed,
+.agentboard-app .dashboard-progress-projection,
+.agentboard-app .dashboard-progress-delivery-bar {
+  color: var(--status-done);
+  stroke: var(--status-done);
+  fill: var(--status-done);
+}
+
+.agentboard-app .dashboard-progress-line {
+  fill: none;
+}
+
+.agentboard-app .dashboard-progress-projection {
+  fill: none;
+}
+
+.agentboard-app .dashboard-role-stack .tone-0,
+.agentboard-app .dashboard-role-share.tone-0 { --role-color: var(--accent); }
+.agentboard-app .dashboard-role-stack .tone-1,
+.agentboard-app .dashboard-role-share.tone-1 { --role-color: var(--status-done); }
+.agentboard-app .dashboard-role-stack .tone-2,
+.agentboard-app .dashboard-role-share.tone-2 { --role-color: var(--status-review); }
+.agentboard-app .dashboard-role-stack .tone-3,
+.agentboard-app .dashboard-role-share.tone-3 { --role-color: var(--status-progress); }
+.agentboard-app .dashboard-role-stack .tone-4,
+.agentboard-app .dashboard-role-share.tone-4 { --role-color: var(--text-tertiary); }
+
+/* Detail drawer & editor dialog */
+.agentboard-editor-backdrop,
+.agentboard-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.agentboard-editor-backdrop:not([open]),
+.agentboard-detail-backdrop:not([open]) {
+  display: none;
+}
+
+.agentboard-editor-backdrop::backdrop,
+.agentboard-detail-backdrop::backdrop {
+  background: #06080dbc;
+}
+
+.agentboard-editor-backdrop {
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.agentboard-detail-backdrop {
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.agentboard-detail {
+  width: min(100%, 740px);
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 36px;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: var(--dialog-shadow);
+}
+
+.agentboard-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.agentboard-detail-head button,
+.agentboard-editor header button {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.agentboard-detail-head button:hover,
+.agentboard-editor header button:hover {
+  color: var(--text-primary);
+}
+
+.agentboard-task-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agentboard-task-heading h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.agentboard-detail h2 {
+  margin: 22px 0 18px;
+  color: var(--text-primary);
+  font-size: 24px;
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+}
+
+.agentboard-detail h3 {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.agentboard-detail section {
+  padding: 22px 0;
+  border-top: 1px solid var(--border);
+}
+
+.agentboard-detail .taskdock-detail-tabs + section {
+  border-top: 0;
+}
+
+.agentboard-detail .issue-description-document {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.8;
+  user-select: text;
+}
+
+.agentboard-detail .issue-description-document h2 {
+  font-size: 19px;
+}
+
+.agentboard-inline-props {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.agentboard-prop-control {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.agentboard-prop-control select,
+.agentboard-prop-control input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  color-scheme: dark;
+}
+
+.agentboard-prop-control select:hover:not(:disabled),
+.agentboard-prop-control input[type="date"]:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+}
+
+.agentboard-prop-control.is-overdue input[type="date"] {
+  border-color: #ef7e8c66;
+  color: var(--status-blocked);
+}
+
+.agentboard-properties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.agentboard-properties span {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.taskdock-detail-tabs {
+  display: flex;
+  position: sticky;
+  top: -24px;
+  z-index: 1;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.taskdock-detail-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.taskdock-detail-tab-count {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffffff0e;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.taskdock-detail-tabs button[aria-pressed="true"] .taskdock-detail-tab-count {
+  background: var(--accent-soft);
+  color: #d2c8ff;
+}
+
+.agentboard-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.agentboard-section-head h3 {
+  margin: 0;
+}
+
+.agentboard-upload-inline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 11px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.agentboard-upload-inline:hover {
+  background: var(--surface-hover);
+}
+
+.agentboard-upload-inline.is-busy {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.agentboard-upload-inline input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.agentboard-upload-inline:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.agentboard-artifact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.agentboard-artifact .agentboard-artifact-links a {
+  margin-top: 0;
+}
+
+.taskdock-work-history-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+}
+
+.taskdock-detail-tabs button[aria-pressed="true"] {
+  border-color: var(--border-strong);
+  background: var(--surface-active);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.taskdock-detail-tabs button:hover {
+  background: var(--surface-hover);
+}
+
+.agentboard-attachments {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentboard-attachments li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.agentboard-attachments li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.agentboard-attachments small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.agentboard-attachments a {
+  flex: none;
+  color: var(--accent);
+}
+
+.agentboard-artifact,
+.agentboard-event {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.agentboard-artifact > div:first-child {
+  display: grid;
+  gap: 5px;
+}
+
+.agentboard-artifact small,
+.agentboard-event small {
+  color: var(--text-tertiary);
+}
+
+.agentboard-artifact a {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--accent);
+}
+
+.agentboard-editor {
+  width: min(100%, 620px);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 26px 30px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--dialog-shadow);
+}
+
+.agentboard-editor header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.agentboard-editor h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.agentboard-editor form,
+.agentboard-editor label {
+  display: grid;
+  gap: 8px;
+}
+
+.agentboard-editor form {
+  gap: 16px;
+}
+
+.agentboard-editor label {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.agentboard-editor input,
+.agentboard-editor textarea,
+.agentboard-editor select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.agentboard-editor textarea {
+  resize: vertical;
+}
+
+.agentboard-editor footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.agentboard-editor footer button {
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.agentboard-editor :is(input, textarea, select):focus,
+.agentboard-login input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.taskdock-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Review box */
+.taskdock-review {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.taskdock-review h3,
+.taskdock-review p {
+  margin: 0;
+}
+
+.taskdock-review p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.taskdock-review label {
+  display: grid;
+  gap: 8px;
+}
+
+.taskdock-review textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+.taskdock-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.taskdock-review-actions button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+
+.taskdock-review-actions button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.taskdock-review-actions .taskdock-review-accept {
+  margin-left: auto;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #171323;
+  font-weight: 600;
+}
+
+.taskdock-review-actions .taskdock-review-accept:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+.taskdock-review-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Shared feedback & settings primitives used by TaskdockSettings */
+.agentboard-error {
+  margin: 8px 28px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.taskdock-settings {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  padding: 20px 28px 48px;
+}
+
+.taskdock-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.taskdock-item-actions button,
+.taskdock-key-row button {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.taskdock-item-actions button:hover:not(:disabled),
+.taskdock-key-row button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.taskdock-item-actions button:disabled,
+.taskdock-key-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.taskdock-item-actions button.taskdock-danger {
+  color: var(--danger);
+}
+
+.taskdock-key-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.taskdock-issued-key,
+.taskdock-notice {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface-active);
+  color: var(--text-primary);
+}
+
+.taskdock-issued-key strong {
+  font-size: 13px;
+}
+
+.taskdock-issued-key p {
+  margin: 4px 0 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.taskdock-issued-key code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 12px;
+  user-select: all;
+}
+
+.taskdock-issued-key button {
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.taskdock-onboarding-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin: 16px 0 12px;
+}
+
+.taskdock-onboarding-head p {
+  margin: 0;
+}
+
+.taskdock-prompt-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.agentboard-app .taskdock-prompt-options button[aria-pressed="false"] {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+/* Login screen */
+.agentboard-login {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text-primary);
+}
+
+.agentboard-login form {
+  display: grid;
+  width: min(100%, 420px);
+  gap: 18px;
+  padding: 36px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px #0004;
+}
+
+.agentboard-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.agentboard-eyebrow {
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.agentboard-login h1 {
+  margin: -6px 0 0;
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+
+.agentboard-login p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.agentboard-login label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agentboard-login-key-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.agentboard-login input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 62px 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.agentboard-login .agentboard-login-toggle {
+  position: absolute;
+  right: 8px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agentboard-login .agentboard-login-toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.agentboard-login button[type="submit"] {
+  min-height: 44px;
+  padding: 9px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Responsive */
 @media (max-width: 1050px) {
-  .app-shell.agentboard-app { grid-template-columns: 208px minmax(0, 1fr); }
-  .agentboard-app .agentboard-workspace-header { padding-inline: 24px; }
-  .agentboard-app .board-toolbar { padding-inline: 24px; flex-wrap: wrap; }
-  .agentboard-app .agentboard-board-layout, .agentboard-app .agentboard-list { padding-inline: 24px; }
-  .agentboard-app .dashboard-overview { grid-template-columns: 1fr; gap: 12px; }
-  .agentboard-app .dashboard-heading, .agentboard-app .dashboard-codex-summary { grid-column: span 1; min-height: auto; }
-}
-@media (max-width: 700px) {
-  .app-shell.agentboard-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .agentboard-sidebar { padding: 10px 12px; }
-  .agentboard-sidebar nav { overflow: visible; }
-  .agentboard-sidebar-item { min-height: 36px; margin: 0; padding: 8px 10px; font-size: 12px; }
-  .agentboard-sidebar-brand, .agentboard-sidebar-footer, .agentboard-brand-caption { display: none; }
-  .agentboard-sidebar-label { margin: 0 6px; }
-  .agentboard-app .agentboard-workspace-header { min-height: 78px; height: 78px; flex-basis: 78px; padding-inline: 18px; }
-  .agentboard-page-heading h1 { font-size: 22px; }
-  .agentboard-app .board-toolbar { padding: 14px 16px; gap: 12px; }
-  .agentboard-app .view-tab { padding-inline: 10px; }
-  .agentboard-app .toolbar-tools { width: 100%; }
-  .agentboard-app .search-field { flex: 1; width: auto; min-width: 0; }
-  .agentboard-create-task { margin-left: auto; }
-  .agentboard-app .agentboard-board-layout, .agentboard-app .agentboard-list { padding-inline: 16px; }
-  .agentboard-app .dashboard-view.dashboard-view { padding-inline: 4px; }
-  .agentboard-app .dashboard-metric { padding: 16px; }
-  .agentboard-app .dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .agentboard-app .dashboard-metric { border-left: 0; border-bottom: 1px solid var(--border); }
-  .agentboard-app .dashboard-metric:nth-child(even) { border-left: 1px solid var(--border); }
-  .agentboard-app .dashboard-metric:last-child { grid-column: span 2; border-bottom: 0; }
-  .agentboard-detail { padding: 20px 24px; }
-  .agentboard-task-heading { align-items: flex-start; flex-wrap: wrap; gap: 0 12px; }
-  .agentboard-task-heading h2 { flex-basis: 100%; font-size: 23px; }
-  .agentboard-edit-task { margin-bottom: 18px; }
-  .agentboard-app .taskdock-settings { padding: 20px 16px; }
-  .agentboard-app .taskdock-settings-panel { padding: 20px; }
-  .agentboard-editor { padding: 24px; }
-  .agentboard-login form { padding: 30px; }
-  .agentboard-app .agentboard-list-row time, .agentboard-app .agentboard-list-agent { display: none; }
+  .app-shell.agentboard-app {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+
+  .agentboard-app .agentboard-workspace-header {
+    padding-inline: 20px;
+  }
+
+  .agentboard-app .board-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding-inline: 20px;
+  }
+
+  .agentboard-app .toolbar-tools {
+    flex-wrap: wrap;
+  }
+
+  .agentboard-app .agentboard-board-layout,
+  .agentboard-app .agentboard-list {
+    padding-inline: 20px;
+  }
+
+  .agentboard-app .dashboard-overview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .agentboard-app .dashboard-heading,
+  .agentboard-app .dashboard-codex-summary {
+    grid-column: span 1;
+    min-height: auto;
+  }
 }
 
-/* Standalone task navigation and reading flow. */
-.agentboard-app .workspace { height: 100%; min-height: 0; }
-.agentboard-sidebar nav { min-width: 0; grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
-.agentboard-sidebar-item { max-width: 100%; }
-.agentboard-sidebar-item > :first-child, .agentboard-sidebar-item small { flex: 0 0 auto; }
-.agentboard-sidebar-item > span:nth-child(2) { flex: 1 1 0; }
-.agentboard-sidebar-item small { min-width: 30px; }
-.agentboard-sidebar-item { font-size: 14px; }
-.agentboard-brand-caption, .agentboard-sidebar-footer :is(span, strong, p),
-.agentboard-page-heading p, .agentboard-app .view-tab,
-.agentboard-app .task-identifier, .agentboard-card-footer,
-.agentboard-app .task-card-description, .agentboard-priority,
-.agentboard-app .agentboard-card-labels span, .agentboard-column-count,
-.agentboard-app .issue-list-title-cell small, .agentboard-app .agentboard-list-row time,
-.agentboard-list-row .agentboard-list-agent { font-size: 13px; }
-.agentboard-app .agentboard-board-layout { display: flex; flex-direction: column; gap: 12px; overflow: auto; }
-.agentboard-app .agentboard-board-layout .board-scroll { flex: 1 1 auto; max-width: none; overflow: auto; }
-.agentboard-app .agentboard-board-layout .board { display: grid; grid-template-columns: repeat(var(--taskdock-columns, 7), minmax(300px, 1fr)); width: 100%; height: auto; min-height: 0; align-items: start; align-content: start; grid-auto-rows: max-content; }
-.agentboard-app .agentboard-board-layout .board-column { height: auto; }
-.agentboard-app .agentboard-board-layout .column-list { flex: 0 0 auto; height: auto; max-height: none; overflow: visible; }
-.taskdock-board-options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-tertiary); }
-.taskdock-board-options label { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: var(--text-secondary); cursor: pointer; }
-.taskdock-board-options input { accent-color: var(--accent); }
-.taskdock-status-filter select { max-width: 140px; min-height: 38px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 13px; }
-.taskdock-view-empty { padding: 24px; color: var(--text-secondary); font-size: 14px; }
-.agentboard-app .dashboard-metric.is-actionable { appearance: none; margin: 0; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text-primary); font: inherit; text-align: left; }
-.agentboard-app .dashboard-metric.is-actionable:first-child { border-left: 0; }
-.agentboard-app .dashboard-metric.is-actionable:hover { background: var(--surface-hover); }
-.agentboard-app .dashboard-metric.is-actionable:focus-visible { outline-offset: -4px; }
-.agentboard-app .dashboard-metric-label, .agentboard-app .dashboard-hero-value span,
-.agentboard-app .dashboard-empty, .agentboard-app .dashboard-priority-row { font-size: 13px; }
-.agentboard-app .issue-list-row { grid-template-columns: minmax(0, 1fr) max-content max-content; gap: 18px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; }
-.agentboard-app .issue-list-title-cell { flex: 1; min-width: 0; }
-.agentboard-app .issue-list-title-cell strong { overflow-wrap: anywhere; white-space: normal; font-size: 14px; }
-.agentboard-list-row .agentboard-list-agent { flex: 0 0 auto; margin-left: 0; }
-.agentboard-editor-backdrop, .agentboard-detail-backdrop { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; background: transparent; color: var(--text-primary); }
-.agentboard-editor-backdrop:not([open]), .agentboard-detail-backdrop:not([open]) { display: none; }
-.agentboard-editor-backdrop::backdrop, .agentboard-detail-backdrop::backdrop { background: #0009; }
-.agentboard-detail-backdrop { padding: 0; }
-.taskdock-detail-tabs { display: flex; position: sticky; top: -28px; z-index: 1; gap: 8px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--border); }
-.taskdock-detail-tabs button { flex: 1; min-height: 42px; padding: 8px 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--text-secondary); font-size: 14px; }
-.taskdock-detail-tabs button[aria-pressed="true"] { border-color: var(--border-strong); background: var(--surface-active); color: var(--text-primary); }
-.taskdock-detail-tabs button:hover { background: var(--surface-hover); }
-.agentboard-detail .taskdock-detail-tabs + section { border-top: 0; }
-.taskdock-review { display: grid; gap: 12px; margin: 20px 0; padding: 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
-.taskdock-review h3, .taskdock-review p { margin: 0; }
-.taskdock-review p { color: var(--text-secondary); font-size: 13px; }
-.taskdock-review label { display: grid; gap: 8px; }
-.taskdock-review textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg); color: var(--text-primary); font: inherit; resize: vertical; }
-.taskdock-review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.taskdock-review-actions button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 7px; background: var(--surface-raised); color: var(--text-primary); }
-.taskdock-review-actions .taskdock-review-accept { margin-left: auto; background: var(--accent); color: #171323; border-color: var(--accent); }
-.taskdock-review-actions button:disabled { opacity: .45; cursor: not-allowed; }
-.taskdock-review :is(button, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 1050px) {
-  .agentboard-app .board-toolbar { align-items: flex-start; }
-  .agentboard-app .toolbar-tools { flex-wrap: wrap; }
-}
 @media (max-width: 700px) {
-  .agentboard-sidebar nav { overflow-x: auto; }
-  .agentboard-sidebar-label { white-space: nowrap; }
-  .agentboard-sidebar-item { max-width: 220px; flex-shrink: 0; min-height: 44px; }
-  .agentboard-sidebar-item > span:nth-child(2) { flex-basis: auto; }
-  .agentboard-app .toolbar-tools { gap: 8px; }
-  .agentboard-app .view-tabs { width: 100%; height: auto; flex-wrap: wrap; }
-  .agentboard-app .search-field { flex: 1 1 100%; }
-  .agentboard-app .issue-list-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "agent"; gap: 6px; }
-  .agentboard-app .agentboard-list-row .agentboard-list-agent { display: block; grid-area: agent; padding-left: 80px; }
-  .agentboard-app .agentboard-board-layout .board-scroll { flex-basis: auto; }
-  .agentboard-app .dashboard-metric.is-actionable { border-bottom: 1px solid var(--border); }
-  .agentboard-app .dashboard-metric.is-actionable:nth-child(odd) { border-left: 0; }
-  .taskdock-detail-tabs { top: -20px; }
+  .app-shell.agentboard-app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .agentboard-sidebar {
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .agentboard-sidebar-brand,
+  .agentboard-sidebar-footer,
+  .agentboard-sidebar-empty {
+    display: none;
+  }
+
+  .agentboard-sidebar nav {
+    display: flex;
+    align-items: center;
+    min-width: max-content;
+    overflow-x: auto;
+  }
+
+  .agentboard-sidebar-label {
+    margin: 0 6px;
+    white-space: nowrap;
+  }
+
+  .agentboard-sidebar-item {
+    width: auto;
+    max-width: 220px;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .agentboard-sidebar-item > span:nth-child(2) {
+    flex-basis: auto;
+  }
+
+  .agentboard-sidebar-item small {
+    display: none;
+  }
+
+  .agentboard-app .agentboard-workspace-header {
+    flex-basis: 54px;
+    height: 54px;
+    min-height: 54px;
+    padding-inline: 14px;
+  }
+
+  .agentboard-page-heading h1 {
+    font-size: 18px;
+  }
+
+  .agentboard-heading-meta {
+    display: none;
+  }
+
+  .agentboard-app .board-toolbar {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .agentboard-app .view-tabs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .agentboard-app .board-toolbar .view-tab {
+    padding-inline: 10px;
+  }
+
+  .agentboard-app .toolbar-tools {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .agentboard-app .search-field,
+  .agentboard-app .search-field:focus-within,
+  .agentboard-app .search-field.has-value {
+    flex: 1 1 100%;
+    width: auto;
+    min-width: 0;
+  }
+
+  .agentboard-create-task {
+    margin-left: auto;
+  }
+
+  .agentboard-app .agentboard-board-layout,
+  .agentboard-app .agentboard-list {
+    padding-inline: 14px;
+  }
+
+  .agentboard-app .agentboard-board-layout .board-scroll {
+    flex-basis: auto;
+  }
+
+  .agentboard-app .agentboard-list-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .agentboard-list-meta {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    padding-left: 70px;
+  }
+
+  .agentboard-list-labels,
+  .agentboard-app .agentboard-list-row time {
+    display: none;
+  }
+
+  .agentboard-app .dashboard-view.dashboard-view {
+    padding-inline: 4px;
+  }
+
+  .agentboard-app .dashboard-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+  }
+
+  .agentboard-app .dashboard-metric,
+  .agentboard-app .dashboard-metric.is-actionable {
+    padding: 14px;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .agentboard-app .dashboard-metric:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+
+  .agentboard-app .dashboard-metric:last-child {
+    grid-column: span 2;
+    border-bottom: 0;
+  }
+
+  .agentboard-detail {
+    padding: 20px;
+  }
+
+  .agentboard-inline-props {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .agentboard-task-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+
+  .agentboard-task-heading h2 {
+    flex-basis: 100%;
+    font-size: 21px;
+  }
+
+  .agentboard-edit-task {
+    margin-bottom: 14px;
+  }
+
+  .taskdock-detail-tabs {
+    top: -20px;
+  }
+
+  .taskdock-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .taskdock-settings {
+    padding: 16px 14px 36px;
+  }
+
+  .taskdock-onboarding-head {
+    display: block;
+  }
+
+  .agentboard-editor {
+    padding: 22px;
+  }
+
+  .agentboard-login form {
+    padding: 28px;
+  }
 }

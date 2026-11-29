@@ -28,6 +28,7 @@ interface ProjectReadmeViewProps {
   revision: number;
   onOpenTask: (task: TaskRelationSummary) => void;
   onError?: (error: ProjectReadmeError | null) => void;
+  explicitActions?: boolean;
 }
 
 export function ProjectReadmeView({
@@ -37,6 +38,7 @@ export function ProjectReadmeView({
   revision,
   onOpenTask,
   onError,
+  explicitActions = false,
 }: ProjectReadmeViewProps) {
   const { text } = useTaskboardI18n();
   const [readme, setReadme] = useState<ProjectReadme | null>(null);
@@ -167,10 +169,36 @@ export function ProjectReadmeView({
   }
 
   const content = readme?.content ?? "";
+  const updatedLabel = readme?.updatedAt ? new Date(readme.updatedAt).toLocaleString() : null;
 
   return (
     <div className="project-readme-container">
       <div className="project-readme-content">
+        {explicitActions && (
+          <header className="project-readme-toolbar">
+            <div className="project-readme-meta">
+              <h2>{text("项目文档", "Project Docs")}</h2>
+              <span>{updatedLabel ? text(`更新于 ${updatedLabel}`, `Updated ${updatedLabel}`) : text("记录项目背景、约定与 Agent 协作说明", "Project context and Agent instructions")}</span>
+            </div>
+            <div className="project-readme-actions">
+              {editing ? (
+                <>
+                  <button type="button" className="project-readme-btn" disabled={saving} onClick={cancelEditing}>
+                    {text("取消", "Cancel")}
+                  </button>
+                  <button type="button" className="project-readme-btn primary" disabled={saving} onClick={() => void save()}>
+                    {saving ? text("保存中…", "Saving…") : text("保存文档", "Save Docs")}
+                  </button>
+                </>
+              ) : (
+                <button type="button" className="project-readme-btn primary" onClick={startEditing}>
+                  {content ? text("编辑文档", "Edit Docs") : text("开始编写", "Write Docs")}
+                </button>
+              )}
+            </div>
+          </header>
+        )}
+
         {saveError && (
           <div className="project-readme-alert error" role="alert">
             <LinearIcon name="alert" />
@@ -199,6 +227,7 @@ export function ProjectReadmeView({
           <div
             className="issue-description-composer"
             onBlur={(event) => {
+              if (explicitActions) return;
               if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
               void save();
             }}
@@ -218,6 +247,11 @@ export function ProjectReadmeView({
               onChange={setSegments}
               onError={(message) => onError?.(message)}
               onKeyDown={(event) => {
+                if (explicitActions && (event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                  event.preventDefault();
+                  void save();
+                  return;
+                }
                 if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
@@ -225,6 +259,18 @@ export function ProjectReadmeView({
                 }
               }}
             />
+          </div>
+        ) : explicitActions ? (
+          <div className={`issue-description-read project-readme-readonly${content ? "" : " empty"}`}>
+            {content
+              ? <DescriptionDocument
+                  value={content}
+                  referenceTasks={referenceTasks}
+                  onOpenTask={onOpenTask}
+                />
+              : <div className="project-readme-empty-state">
+                  <p>{text("暂无项目文档，点击「开始编写」记录项目目标、规范与协作上下文。", "No Project Docs yet. Click Write Docs to add context.")}</p>
+                </div>}
           </div>
         ) : (
           <div
