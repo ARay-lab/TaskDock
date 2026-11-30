@@ -2,217 +2,138 @@
 
 # TaskDock
 
-TaskDock 是人与 Agent 共用的任务工作区。人在网页上派任务、查看成果和验收。Agent 通过 REST 或 MCP 读取项目说明、认领任务并交回结果。
+TaskDock 是自托管的任务看板，供一个人与多个 AI Agent 协作。你在网页上写清任务和验收标准，Agent 通过 MCP 或 REST 认领任务、完成工作并交回成果，由你验收或退回。
 
-## 快速开始使用独立版
+TaskDock 是 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard) 的衍生项目（fork），独立维护，作为独立的 Web 服务运行，不依赖 Codex 桌面端。原有 Codex 启动器、侧边栏注入和 Cloudflare 模式保留为可选集成。
 
-1. 按[独立版启动说明](docs/taskdock-deployment.md#quick-start)用 Docker Compose 或 Node.js 启动服务。
-2. 用 `TASKDOCK_USER_KEY` 登录工作区，在 **管理设置 → 项目** 新建项目。打开项目后新建任务，执行者选 **Agent 做**，状态选 **待办**。
-3. 在 **管理设置 → Agent 身份** 为每个独立执行者创建身份，将生成的 Key 存入该 Agent 客户端的凭据设置。在 **接入说明** 中复制 Skill 安装提示词。
-4. 配置客户端访问 `<服务地址>/mcp` 或 REST API 时发送 `Authorization: Bearer <Agent Key>`。Skill 文件可公开下载，MCP 初始化和业务数据读取都需要认证。Agent Key 拥有完整 REST 权限。
-5. Agent 认领、提交成果、转入待验收并释放认领。用户在网页任务详情中确认完成，或填写意见后退回修改。
+## 人与 Agent 如何分工
 
-[本地测试案例](docs/taskdock-deployment.md#walk-through-a-local-task)演示了从网页派任务到验收的完整流程。
+| 角色 | 负责 |
+| --- | --- |
+| 你，在网页上 | 新建项目和任务、撰写项目说明、指定执行者、查看成果、验收或退回。 |
+| 每个 Agent，通过 MCP 或 REST | 读取项目说明和任务历史、认领可执行任务、执行、评论、提交成果、交回任务并释放认领。 |
+| TaskDock | 维护同一份共享状态：状态、当前认领、版本、评论、成果和附件。 |
 
-## 可选的 Codex Taskboard 集成
+- 每个独立执行者（Codex 会话、Claude Code、脚本或其他 Agent 客户端）使用自己的 Agent 身份和 Key。Key 标识当前认领者，不是共享账号。
+- 状态与认领分离。任务处于待验收且没有认领者，表示成果已交回、等待你处理，而不是被放弃。
+- 写入使用乐观版本控制：读取会返回当前 `version`，认领、更新和释放都要带回该版本，避免两个 Agent 互相覆盖。
+- 只有你能验收。Agent 把完成的任务转入待验收后即停止，除非你明确要求标记为已完成。
 
-下文介绍原有本地 Taskboard 的 Codex 启动器、`taskctl` 和 Cloudflare 本机配套模式。独立版可直接配合浏览器及 REST 或 MCP 客户端使用。
+## 任务生命周期
+
+| 状态 | 含义 | 由谁推进 |
+| --- | --- | --- |
+| `backlog` 待立项 | 已记录，尚未排期。 | 你，在排期时 |
+| `todo` 待办 | 已批准开始，可被认领。 | 你创建；Agent 认领 |
+| `in_progress` 进行中 | 已被认领，正在执行。 | 认领该任务的 Agent |
+| `in_review` 待验收 | 已交回成果。 | Agent 交回；你验收或退回 |
+| `done` 已完成 | 已验收。 | 仅你 |
+
+退回会把任务放回 `todo`，同时保留你的意见和此前的成果，下一个 Agent 可以先读这两部分再重新认领。
+
+## 快速开始
+
+用 Docker Compose 启动最快。完整要求、本地 Node.js 运行、数据导入和生产部署见[部署说明](docs/taskdock-deployment.md)。
+
+在 `compose.yaml` 旁创建 `.env`：
+
+```dotenv
+TASKDOCK_USER_KEY=replace-with-a-long-random-admin-key
+TASKDOCK_SESSION_SECRET=replace-with-a-long-random-session-secret
+TASKDOCK_PORT=47823
+```
+
+然后启动服务并打开看板：
+
+```bash
+docker compose up --build -d
+# http://localhost:47823
+```
+
+两个密钥都可以用 `openssl rand -hex 32` 生成。`TASKDOCK_USER_KEY` 是唯一的网页登录 Key。请保管好 `.env` 和 `taskdock-data/`。Compose 默认只绑定宿主机回环地址；对外提供服务前应加一层 HTTPS 反向代理，因为登录 Key 和 Agent Key 都会通过请求头传输。在 Linux 主机上，首次启动前让 UID 1000 可写数据目录：
+
+```bash
+mkdir -p taskdock-data && sudo chown 1000:1000 taskdock-data
+```
+
+如需从源码运行，使用[本地 Node.js 示例](docs/taskdock-deployment.md#local-nodejs-example)。
+
+## 创建第一个任务
+
+1. 打开看板，用 `TASKDOCK_USER_KEY` 的值登录。
+2. 在 **管理设置 → 项目** 新建项目。项目 ID 是 Agent 和 API 使用的稳定标识。
+3. 打开项目，选择 **新建任务**。填写描述，执行者选 **Agent 做**，状态保存为 **待办**。
+4. 建议同时填写项目共享文档，写明背景、计划和约定。每个 Agent 开始前都会先读它。
+
+[本地测试案例](docs/taskdock-deployment.md#walk-through-a-local-task)是已经跑通的完整示例，包含退回修改后重新提交并验收。
+
+## 接入 Agent
+
+1. 在 **管理设置 → Agent 身份** 为每个独立执行者创建一个身份。Key 只显示一次，请存入该 Agent 客户端的凭据设置，不要写进提示词、任务正文或评论。
+2. 在 **接入说明** 中选择 **安装 Skill**，再用 **复制给 Agent** 获取安装提示词。提示词会给出可公开下载的 Skill 文件，以及 MCP 和 REST 地址，但不会包含 Key。
+3. 客户端用 Streamable HTTP 连接 `https://<你的域名>/mcp`，并发送 `Authorization: Bearer <Agent Key>`。REST 接口使用同一个请求头。
+4. 让 Agent 开始工作。首次读取顺序是 `list_projects` → `get_project_readme` → `list_tasks` → `get_task_context`，随后用返回的任务 ID 和版本认领。
+
+MCP 初始化、工具列表和只读业务读取都要求认证。Skill 文件公开，但仅安装 Skill 不会获得任何访问权限。Agent Key 可以调用全部管理和任务 REST 接口，包括项目和 Agent 管理，请按该身份的管理员凭据来保管。
+
+## 成果交接与验收
+
+Agent 用 `submit_artifact` 记录成果（文本或文件），用 `add_comment` 写交接说明，用 `update_task` 把任务转为 `in_review`，再释放认领。在任务详情中打开 **成果**：
+
+- **确认完成** 将任务置为 `done`。
+- **退回修改** 将任务放回 `todo`，保留你的意见和已有成果。
+
+## 接口
+
+| 接口 | 用途 |
+| --- | --- |
+| 网页看板 | 项目、任务、Agent 身份、验收、成果和附件。 |
+| MCP `/mcp` | Agent 工作流：`list_projects`、`get_project_readme`、`save_project_readme`、`list_tasks`、`get_task`、`get_task_context`、`claim_task`、`release_task`、`update_task`、`add_comment`、`submit_artifact` 以及清单工具。 |
+| REST `/api/*` | 网页和 MCP 背后的数据接口，以及项目和 Agent 管理。 |
+| Skill `skills/taskdock-collaboration/SKILL.md` | 指导客户端完成读取、认领和交接的说明，由运行中的服务公开提供。 |
+
+REST 路由和认证细节见[API 与 Agent 接入](docs/taskdock-deployment.md#api-and-agent-access)。
+
+## 运维
+
+- **数据**：`TASKDOCK_DATA_DIR`（默认 `.data`，Docker 中为 `/data`）下有一个 SQLite 数据库和 `attachments/` 目录。备份时需要一起备份。
+- **健康检查**：`GET /health` 返回 `{"status":"ok"}`。
+- **配置**：`TASKDOCK_USER_KEY`、`TASKDOCK_SESSION_SECRET`、`TASKDOCK_DATA_DIR`、`TASKDOCK_HOST`、`TASKDOCK_PORT`。默认值和部署注意事项见部署说明。
+- **升级**：停止服务，保留数据目录，重新构建并启动。数据库结构会在首次启动时升级。
+- **导入**：`node scripts/import-local-data.mjs <旧数据目录> ./taskdock-data` 可迁移已有的本地 Taskboard 数据。
+- **生产部署**：`node scripts/deploy-taskdock.mjs --ref <commit>`，详见[部署说明](docs/taskdock-deployment.md#deploy-the-existing-homelab-service)。
+
+## 可选集成
+
+TaskDock 保留了 Codex Taskboard 的集成能力，供希望在 Codex 桌面端内使用看板，或在云端部署的用户选用：
+
+- **Codex 桌面启动器与注入**：在独立 Codex 窗口中打开 TaskDock、注入侧边栏面板，或构建桌面 App。见 [Codex 桌面集成](docs/codex-desktop-integration.md)。
+- **Cloudflare 协作**：以 Worker、D1 和 R2 运行看板，供两名受信任的协作者使用。见[云端协作](docs/cloud-collaboration.md)。
+- **原有本地运行时与 CLI**：`npm start`、`taskctl`、局域网模式、桌面打包及其配置都在集成文档中说明，独立版 TaskDock 不需要它们。
 
 ![Codex Taskboard 集成截图](docs/assets/codex-taskboard.png)
 
-## 系统要求
-
-- Node.js 22.5 或更高版本
-- 构建 macOS App 和 DMG：Xcode Command Line Tools、Rust 1.88 或更高版本，以及 `aarch64-apple-darwin` 和 `x86_64-apple-darwin` target。`npm install` 会安装本项目使用的 Tauri CLI。
-- 构建 Windows NSIS：Microsoft Store 版 Codex App、Rust 1.88 或更高版本，以及带 C++ 工作负载和 Windows SDK 的 Visual Studio Build Tools。
-
-## 本地运行
-
-```bash
-npm install
-npm run build
-npm start
-```
-
-打开 <http://127.0.0.1:47823>。SQLite 数据库存储在 `.data/taskboard.sqlite`。
-
-如需在前端实时重载模式下开发：
-
-```bash
-npm run dev
-```
-
-Vite UI 运行在 <http://127.0.0.1:5173>，并将 API 请求代理到本地服务。
-
-## 使用 CLI
-
-在项目中运行：
-
-```bash
-npm run taskctl -- project create \
-  --id my-project \
-  --name "My project" \
-  --workspace-path /absolute/path/to/repository
-
-npm run taskctl -- issue create \
-  --project my-project \
-  --title "Implement the next slice" \
-  --status todo \
-  --priority high \
-  --labels product,mvp
-```
-
-请运行 `npm link`，以便在 shell 路径中使用 `taskctl`。设置 `CODEX_TASKBOARD_URL`，可让 CLI 指向另一个本地或局域网服务。云端部署通过**回环 companion**（本机 loopback 配套服务，不是「伴侣」）使用 `taskctl cloud login` 配置。
-
-## 安装 Codex Skill
-
-将 `skills/manage-taskboard` 复制或符号链接到 Codex Skill 目录，然后启动一个新的 Codex 任务：
-
-```bash
-ln -s /absolute/path/to/codex-taskboard/skills/manage-taskboard \
-  ~/.agents/skills/manage-taskboard
-```
-
-桌面 App 会让该目录与内置 Skill 保持同步。该 Skill 会指导 Codex 检查议题，将其移到 `in_progress`，使用乐观版本控制，验证工作，然后将其移到 `in_review`；只有在用户明确确认接受或要求将议题标记为完成后，才会将议题移到 `done`。
-
-## 嵌入 Codex
-
-### 手动：使用专用 CDP 端口
-
-让现有 Codex 窗口保持打开。在 Taskboard 仓库中，使用专用 CDP 端口启动第二个 Codex 实例：
-
-```bash
-open -n -a /Applications/ChatGPT.app --args \
-  --remote-debugging-port=9231 \
-  --remote-allow-origins=http://127.0.0.1:9231
-```
-
-新 Codex 窗口出现后，在另一个终端中运行注入器：
-
-```bash
-CODEX_TASKBOARD_HOST=127.0.0.1 \
-npm run codex:inject -- --port 9231 --open
-```
-
-使用嵌入式面板时，让注入器终端保持运行。原 Codex 窗口不会变化，新窗口会显示 Taskboard 侧边栏入口。如果端口 `9231` 已被占用，请在两个命令中使用另一个端口。
-
-### 推荐：用一个命令启动独立 Taskboard 窗口
-
-让现有 Codex 窗口保持打开，然后运行：
-
-```bash
-CODEX_TASKBOARD_HOST=127.0.0.1 npm run codex
-```
-
-该命令会在需要时启动本地 Taskboard 服务。它会复用已打开且有可用 CDP 渲染器的 Codex；普通 Codex 没有 CDP 时，它会在该实例的原生浏览面板中打开 Taskboard；没有打开 Codex 时，它会使用独立配置文件和仅限回环访问的端口 `9231` 启动官方 macOS Codex App。有可用 CDP 时，它会在 Plugins 后注入一个原生外观的 Taskboard 入口，并持续监视服务和替换后的渲染器。使用嵌入式面板时，请让该命令保持运行。启动器不会修改 `ChatGPT.app` 或其 `app.asar`。
-
-源码启动器会把带身份信息的服务地址写入 `.data/launcher-runtime.json`。通过 `npm link` 安装的 `taskctl` 默认读取此文件。因此，普通 shell 和从面板打开的 Codex 任务无需设置额外环境变量，即可使用同一个 Taskboard 服务。
-
-### macOS App：无需终端即可打开和注入
-
-如需进行 Tauri 开发，请运行：
-
-```bash
-npm run app:dev
-```
-
-如需构建本地 App 和 DMG，请先安装两个 Rust target，然后运行构建：
-
-```bash
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-npm run app:build
-```
-
-从 Finder 打开 `src-tauri/target/universal-apple-darwin/release/bundle/macos/Codex Taskboard.app`。DMG 位于 `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`。如果只需安装稳定版，请从 [GitHub Releases](https://github.com/chuspeeism/dashi-taskboard/releases/latest) 下载当前 DMG。
-
-该 App 包含自己的 Node 运行时、Taskboard 服务、构建后的 Web UI、Skill、CLI 包装器和注入脚本。它会启动服务，复用已打开且有可用 CDP 渲染器的 Codex；普通 Codex 没有 CDP 时，它会在该实例的原生浏览面板中打开 Taskboard；没有打开 Codex 时，它会启动官方 Codex App。有可用 CDP 时，它会等待渲染器并注入侧边栏入口，然后在不显示终端窗口的情况下打开面板。该 App 可以复制到本检出目录之外；目标 Mac 只需安装官方 Codex App，不需要此仓库、系统 Node 安装或单独的 Codex CLI 安装。Taskboard 数据存储在 `~/Library/Application Support/Codex Taskboard`，启动器输出写入 `~/Library/Logs/Codex Taskboard/codex-taskboard-launcher.log`。
-
-本地构建使用 ad-hoc 代码签名进行直接验证。公开的 macOS 下载仍需要 Developer ID 签名和 Apple 公证。
-
-### Linux App：Ubuntu 24.04 x64 软件包
-
-Linux 桌面版第一版仅支持 Ubuntu 24.04 LTS x64。请先安装官方 ChatGPT 桌面版 `.deb`，并确认运行 `chatgpt` 可以打开它。然后从 [GitHub Releases](https://github.com/chuspeeism/dashi-taskboard/releases/latest) 下载 Codex Taskboard `.deb` 或 `.AppImage`。请将以下命令中的 `<file>` 替换为下载的文件名。
-
-安装 `.deb` 软件包：
-
-```bash
-sudo apt install ./<file>.deb
-```
-
-或者运行 AppImage：
-
-```bash
-chmod +x ./<file>.AppImage
-./<file>.AppImage
-```
-
-如需在 Ubuntu 24.04 x64 上构建这两种软件包，请运行：
+## 开发
 
 ```bash
 npm ci
-npm run app:build:linux:x64
-```
-
-第一版不支持 ARM64、Fedora、RPM 软件包或其他 Linux 发行版。
-
-### Windows App：托盘启动器与内置 Taskboard
-
-先从 Microsoft Store 安装官方 Codex App。在 Windows x64 上运行以下命令构建当前用户级 NSIS 安装包：
-
-```powershell
-npm ci
-npm run app:build:windows
-```
-
-安装包位于 `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`。它包含托盘启动器、内置 Node、本地服务、构建后的 Web UI、Skill、`taskctl.cmd` 和注入脚本。Taskboard 数据存储在 `%APPDATA%\Codex Taskboard`，日志存储在 `%LOCALAPPDATA%\Codex Taskboard\Logs`，Skill 会复制到 `%USERPROFILE%\.agents\skills\manage-taskboard`。
-
-Windows CI 产物目前有意保持未签名，也不支持自动更新。分发前请阅读[代码签名策略](docs/code-signing-policy.md)。保留数据的行为见 [Windows 卸载说明](docs/windows-uninstall.md)。
-
-Codex 26.715.52143 的渲染器 CSP 会阻止任意 HTTP iframe。因此，启动器会启用 CDP CSP 绕过，重新加载该渲染器一次，安装文档启动脚本，并等待 Taskboard OOPIF 实际加载。同一台机器上的其他进程访问 CDP 时不需要身份验证，因此启动器运行时只能运行受信任的本地代码。
-
-要注入一个已经通过其他方式使用 CDP 启动的 Codex 实例，请运行：
-
-```bash
-npm run codex:inject -- --port 9229 --open
-```
-
-该命令也会保持驻留，因此服务退出后，注入的标签页可以重新启动 Taskboard。使用 `Ctrl-C` 停止该命令。
-
-该脚本会在 Codex 侧边栏添加 Taskboard 入口，并在 Codex 的整个主工作区渲染 iframe，包括上下文标题栏区域，因此 Taskboard 自己的页眉不会留下空白条。这个完整的矩形页眉位于 Electron 可拖动层之上，并标记为 `no-drag`；由于 Taskboard 活动时会隐藏原生上下文操作，它自己的操作可以使用正常的边缘内边距，不会产生人为的右侧空隙。原生侧边栏保持挂载，此前页面的选中状态和上下文页眉会暂时隐藏；选择另一个 Codex 页面会恢复它们。
-
-“在对话中打开”会在可用时选择对应的原生 Codex 项目，并打开一个未发送的原生 composer，其中包含 `e-taskboard` 指令和议题的真实标识符。已安装的 Skill 会根据该指令隐式选中，因此 composer 不会添加 `$manage-taskboard` 提及。只有在会话实际处理该议题后，才会记录该会话的归属关系：`taskctl` 读取 Codex 的 `CODEX_THREAD_ID`，并在议题或评论变更上记录该 ID。记录的 ID 可通过 Codex 的原生路由桥接点击。每个议题可以绑定一个 Git 分支或一个 worktree；选项从所选 Codex 项目的仓库扫描，而不是手动输入。该集成使用 Codex 现有的项目、composer 和路由标记；它不会修改 React、替换 `fetch`、加载私有 chunk 或编辑 Codex 数据文件。
-
-要使用不同的 UI 来源，请在用户脚本运行前设置 `window.__CODEX_TASKBOARD_URL__`。
-
-## 配置
-
-| 变量 | 默认值 | 用途 |
-| --- | --- | --- |
-| `CODEX_TASKBOARD_HOST` | `0.0.0.0` | HTTP 绑定地址；使用 `127.0.0.1` 可禁用局域网访问 |
-| `CODEX_TASKBOARD_PORT` | `47823` | 本地 HTTP 端口 |
-| `CODEX_TASKBOARD_DATA_DIR` | `.data` | SQLite 数据目录 |
-| `CODEX_TASKBOARD_URL` | `http://127.0.0.1:47823` | CLI API 源地址 |
-
-`npm start` 会输出本地 URL 和可用的局域网 URL。同一受信任网络中的协作者可以打开其中一个局域网 URL，并使用同一个 Taskboard 服务。任务、评论和附件变化通过服务器发送事件广播到所有打开的客户端；客户端重连后会执行完整刷新，因此不会遗漏断开连接期间发生的变化。使用 `taskctl` 的协作者可以通过 `CODEX_TASKBOARD_URL=http://<host-ip>:47823` 指向共享服务。
-
-局域网模式没有账户身份验证：受信任本地网络中任何能访问该 URL 的人都可以读取和写入 Taskboard。公网和云端部署需要经过身份验证的部署边界。
-
-## 通过 Cloudflare 共享
-
-对于两名受信任的协作者，Taskboard 可以在 Cloudflare 上运行，使用 Worker Static Assets 和 API 路由，以 D1 作为权威业务数据库，并使用私有 R2 bucket 存储附件。该部署使用带共享密码的 HTTPS Basic 身份验证，并在全局修订号变化后刷新已打开的面板。
-
-每台设备保留自己的项目检出映射，并继续使用**本地 companion**（本机配套服务 / 环回代理）提供 Codex、Git/worktree、Skill 和 MCP 能力。请勿将 companion 译为「伴侣」，也不要把普通 Taskboard HTTP 接口称为「伴侣 API」。云端模式绝不会回退到本地 SQLite 数据库，也不会同时写入本地数据库。
-
-请参阅[云端协作](docs/cloud-collaboration.md)，了解所有者部署、现有 GitHub 安装设置、密码轮换、本地路径映射和一次性本地数据迁移流程。
-
-## 验证
-
-```bash
+npm run build:web
 npm run check
 ```
 
-该命令会运行 TypeScript 检查、生产前端构建、组件测试，以及服务器/CLI/注入测试套件。
+`npm run dev` 会启动带实时重载的 Vite UI。独立服务本身用 `node server/taskdock-server.mjs` 运行，参见[本地 Node.js 示例](docs/taskdock-deployment.md#local-nodejs-example)。
 
-## 议题 Markdown
+## Markdown
 
-议题描述和评论支持 GFM，包括表格和任务列表。`mermaid` 围栏代码块会在查看器加载后渲染成只读图；渲染失败时仍可阅读原始图表源码。Markdown HTML 注释（例如 `<!-- trace-analysis:v1 ... -->`）不会出现在渲染后的正文中，且不会启用原始 HTML。
+任务描述、评论和成果支持 GFM，包括表格和任务列表。`mermaid` 围栏代码块会在查看器加载后渲染成只读图；渲染失败时仍可阅读原始图表源码。Markdown HTML 注释（例如 `<!-- trace-analysis:v1 ... -->`）不会出现在渲染后的正文中，且不会启用原始 HTML。
+
+## 上游与许可
+
+TaskDock 衍生自 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard)，原作者为 [@chuspeeism](https://github.com/chuspeeism)，继续沿用 Apache-2.0 [许可](LICENSE)。本仓库维护于 [ARay-lab/TaskDock](https://github.com/ARay-lab/TaskDock)。
+
+独立版 TaskDock 服务、Docker 部署和 Agent 身份模型在本仓库维护。Codex 集成能力继承自上游；原始本地看板及其 Codex 相关更新请关注 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard)。
+
+感谢 [Lingshan21](https://github.com/Lingshan21)：
+
+- 在 [#371](https://github.com/chuspeeism/dashi-taskboard/pull/371) 中提出并初步实现按父任务计算项目完成度，使顶层父任务不受子任务数量影响、权重一致。
+- 在 [#372](https://github.com/chuspeeism/dashi-taskboard/pull/372) 中提出并初步实现优先级整理。最终看板排序控件按维护者要求调整，未采用提议中的优先级泳道。

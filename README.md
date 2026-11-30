@@ -2,229 +2,136 @@
 
 # TaskDock
 
-TaskDock is a shared task workspace for people and Agents. Create tasks and review results in the Web board. Agents use REST or MCP to read project instructions, claim work, and hand back results.
+TaskDock is a self-hosted task board for one person working with several AI Agents. You write the task and the acceptance criteria in the browser; each Agent claims the task through MCP or REST, does the work, and hands back results for you to accept or return.
 
-## Start standalone TaskDock
+TaskDock is an independent project forked from [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard). It runs as a standalone Web service and does not require the Codex desktop app. The original Codex launcher, sidebar injection, and Cloudflare modes are kept as optional integrations.
 
-1. Follow the [standalone quick start](docs/taskdock-deployment.md#quick-start) to run TaskDock with Docker Compose or Node.js.
-2. Log in to the Web workspace with `TASKDOCK_USER_KEY`. In **管理设置 → 项目** (Settings → Projects), create a project. Open it and create a task with **Agent 做** (Agent) as the executor and **待办** (To do) as the status.
-3. In **管理设置 → Agent 身份** (Settings → Agent identities), create one identity per independent executor. Copy the issued Key into that Agent client's credential settings. Under **接入说明** (Connection instructions), copy the Skill installation instructions.
-4. Configure the client to send `Authorization: Bearer <Agent Key>` to `<server-url>/mcp` or the REST API. The Skill file is public. MCP initialization and business data reads require authentication, and Agent Keys have full REST permissions.
-5. The Agent claims the task, submits its result, moves the task to `in_review`, and releases the claim. Open the task in the Web board to accept it or return it with feedback.
+## How the work is divided
 
-Follow the [local walkthrough](docs/taskdock-deployment.md#walk-through-a-local-task) for an example from task creation through review.
+| Who | Does |
+| --- | --- |
+| You, in the Web board | Create projects and tasks, write the project brief, set the executor, review results, accept or return work. |
+| Each Agent, through MCP or REST | Read project context and task history, claim eligible work, execute, comment, submit results, hand the task back, release the claim. |
+| TaskDock | Keeps one shared state: status, current claim, versions, comments, results, and attachments. |
 
-## Optional Codex Taskboard integration
+- Every independent executor (a Codex session, Claude Code, a script, or another Agent client) uses its own Agent identity and Key. A Key identifies the current claim owner; it is not a shared account.
+- Status and claim are separate. An unclaimed task in review means the work was handed back and is waiting for you, not abandoned.
+- Writes use optimistic versions: reads return the current `version`, and claim, update, and release must send it back, so two Agents cannot silently overwrite each other.
+- Only you accept work. Agents move a finished task to review and stop there unless you explicitly ask them to mark it done.
 
-The rest of this README covers the original local Taskboard, including the Codex launcher, `taskctl`, and the Cloudflare companion mode. Standalone TaskDock works directly in the browser with REST and MCP clients.
+## Task lifecycle
+
+| Status | Meaning | Who moves it |
+| --- | --- | --- |
+| `backlog` 待立项 | Recorded, not scheduled. | You, when scheduling |
+| `todo` 待办 | Approved to start and claimable. | You create it; an Agent claims it |
+| `in_progress` 进行中 | Claimed and being worked on. | The claiming Agent |
+| `in_review` 待验收 | Handed back with results. | The Agent hands off; you accept or return |
+| `done` 已完成 | Accepted. | You only |
+
+Returning a task puts it back in `todo` with your feedback and keeps the earlier results, so the next Agent can read both before reclaiming.
+
+## Quick start
+
+Docker Compose is the shortest path. The [deployment guide](docs/taskdock-deployment.md) covers requirements, a local Node.js run, data import, and production deployment.
+
+Create a `.env` next to `compose.yaml`:
+
+```dotenv
+TASKDOCK_USER_KEY=replace-with-a-long-random-admin-key
+TASKDOCK_SESSION_SECRET=replace-with-a-long-random-session-secret
+TASKDOCK_PORT=47823
+```
+
+Then start the service and open the board:
+
+```bash
+docker compose up --build -d
+# http://localhost:47823
+```
+
+Generate both secrets with `openssl rand -hex 32`. `TASKDOCK_USER_KEY` is the single Web login Key. Keep `.env` and `taskdock-data/` private. Compose binds to the host loopback address by default; put an HTTPS reverse proxy in front before exposing the service, because the login Key and Agent Keys travel in headers. On a Linux host, make the data directory writable by UID 1000 before the first start:
+
+```bash
+mkdir -p taskdock-data && sudo chown 1000:1000 taskdock-data
+```
+
+To run from source instead, use the [local Node.js example](docs/taskdock-deployment.md#local-nodejs-example).
+
+## Create the first task
+
+1. Open the board and log in with the `TASKDOCK_USER_KEY` value.
+2. In **管理设置 → 项目** (Settings → Projects), create a project. The project ID is the stable identifier used by Agents and the API.
+3. Open the project and select **新建任务** (New task). Write the description, choose **Agent 做** (Agent) as the executor, and save it as **待办** (To do).
+4. Optional but recommended: fill the project shared document with the overview, plan, and conventions. Every Agent reads it before acting.
+
+The [local walkthrough](docs/taskdock-deployment.md#walk-through-a-local-task) is a verified end-to-end example, including returning a task and accepting a resubmission.
+
+## Connect an Agent
+
+1. In **管理设置 → Agent 身份** (Settings → Agent identities), create one identity per independent executor. The Key is shown once. Store it in that Agent client's credential settings, not in prompts, task text, or comments.
+2. In **接入说明** (Connection instructions), choose **安装 Skill** (Install Skill) and **复制给 Agent** (Copy to Agent). The prompt links the public Skill file and contains the MCP and REST URLs, but never a Key.
+3. Point the client at `https://<your-host>/mcp` with Streamable HTTP and send `Authorization: Bearer <Agent Key>`. The same header works for REST.
+4. Ask the Agent to start. Its first read sequence is `list_projects` → `get_project_readme` → `list_tasks` → `get_task_context`; it then claims with the returned task ID and version.
+
+Authentication is required even for MCP initialization, tool discovery, and read-only calls. The Skill file is public, but installing it grants no access. An Agent Key can call all management and task REST APIs, including project and Agent management, so treat each Key as an administrator credential for that identity.
+
+## Handoff and review
+
+The Agent records results with `submit_artifact` (text or file), adds a handoff comment with `add_comment`, sets the task to `in_review` with `update_task`, then releases the claim. In the task detail, open **成果** (Artifacts):
+
+- **确认完成** (Accept) closes the task as `done`.
+- **退回修改** (Return for changes) puts it back in `todo` with your feedback and keeps the results.
+
+## Interfaces
+
+| Interface | Use it for |
+| --- | --- |
+| Web board | Projects, tasks, Agent identities, review, results, and attachments. |
+| MCP `/mcp` | The Agent workflow: `list_projects`, `get_project_readme`, `save_project_readme`, `list_tasks`, `get_task`, `get_task_context`, `claim_task`, `release_task`, `update_task`, `add_comment`, `submit_artifact`, and checklist tools. |
+| REST `/api/*` | The data behind the Web board and MCP, plus project and Agent management. |
+| Skill `skills/taskdock-collaboration/SKILL.md` | Instructions that teach a client the read, claim, and handoff workflow. Served publicly by the running service. |
+
+See [API and Agent access](docs/taskdock-deployment.md#api-and-agent-access) for the REST routes and authentication details.
+
+## Operations
+
+- **Data**: one SQLite database and an `attachments/` directory under `TASKDOCK_DATA_DIR` (default `.data`, `/data` in Docker). Back up both together.
+- **Health**: `GET /health` returns `{"status":"ok"}`.
+- **Configuration**: `TASKDOCK_USER_KEY`, `TASKDOCK_SESSION_SECRET`, `TASKDOCK_DATA_DIR`, `TASKDOCK_HOST`, `TASKDOCK_PORT`. The deployment guide lists defaults and deployment caveats.
+- **Upgrades**: stop the service, keep the data directory, rebuild, start. The database schema is upgraded on first start.
+- **Import**: `node scripts/import-local-data.mjs <old-data-dir> ./taskdock-data` migrates data from an existing local Taskboard deployment.
+- **Production deployment**: `node scripts/deploy-taskdock.mjs --ref <commit>`, described in the [deployment guide](docs/taskdock-deployment.md#deploy-the-existing-homelab-service).
+
+## Optional integrations
+
+TaskDock keeps the Codex Taskboard integration surface for people who want the board inside the Codex desktop app or in a cloud deployment:
+
+- **Codex desktop launcher and injector**: open TaskDock in a dedicated Codex window, inject the sidebar panel, or build the desktop App. See [Codex desktop integration](docs/codex-desktop-integration.md).
+- **Cloudflare collaboration**: run the board as a Worker with D1 and R2 for two trusted collaborators. See [Cloud collaboration](docs/cloud-collaboration.md).
+- **Legacy local runtime and CLI**: `npm start`, `taskctl`, LAN mode, desktop packaging, and their configuration are documented with the integration. None of them are required for standalone TaskDock.
 
 ![Codex Taskboard integration screenshot](docs/assets/codex-taskboard.png)
 
-## Requirements
-
-- Node.js 22.5 or newer
-- macOS App and DMG builds: Xcode Command Line Tools and Rust 1.88 or newer with the `aarch64-apple-darwin` and `x86_64-apple-darwin` targets. `npm install` installs the Tauri CLI used by this project.
-- Windows NSIS builds: the Microsoft Store Codex App, Rust 1.88 or newer, and Visual Studio Build Tools with the C++ workload and Windows SDK.
-
-## Run locally
-
-```bash
-npm install
-npm run build
-npm start
-```
-
-Open <http://127.0.0.1:47823>. The SQLite database is stored at `.data/taskboard.sqlite`.
-
-For development with live frontend reload:
-
-```bash
-npm run dev
-```
-
-The Vite UI runs at <http://127.0.0.1:5173> and proxies API requests to the local service.
-
-## Use the CLI
-
-Run it from the project:
-
-```bash
-npm run taskctl -- project create \
-  --id my-project \
-  --name "My project" \
-  --workspace-path /absolute/path/to/repository
-
-npm run taskctl -- issue create \
-  --project my-project \
-  --title "Implement the next slice" \
-  --status todo \
-  --priority high \
-  --labels product,mvp
-```
-
-Use `npm link` if you want `taskctl` on your shell path. Set `CODEX_TASKBOARD_URL` to point the CLI at another local or LAN service. Cloud deployments are configured through the **loopback companion** (device-local loopback service for auth and path mapping—not a chat persona) with `taskctl cloud login`.
-
-## Install the Codex Skill
-
-Copy or symlink `skills/manage-taskboard` into the Codex skills directory, then start a new Codex task:
-
-```bash
-ln -s /absolute/path/to/codex-taskboard/skills/manage-taskboard \
-  ~/.agents/skills/manage-taskboard
-```
-
-The desktop app keeps this same directory synchronized with its bundled Skill. The Skill teaches Codex to inspect an issue, move it to `in_progress`, use optimistic versions, verify the work, and then move it to `in_review`; it moves the issue to `done` only after the user explicitly confirms acceptance or asks to mark it complete.
-
-## Embed in Codex
-
-### Manual: use a dedicated CDP port
-
-Keep the existing Codex window open. From the Taskboard repository, start a second Codex instance with a dedicated CDP port:
-
-```bash
-open -n -a /Applications/ChatGPT.app --args \
-  --remote-debugging-port=9231 \
-  --remote-allow-origins=http://127.0.0.1:9231
-```
-
-After the new Codex window appears, run the injector in another terminal:
-
-```bash
-CODEX_TASKBOARD_HOST=127.0.0.1 \
-npm run codex:inject -- --port 9231 --open
-```
-
-Keep the injector terminal running while using the embedded panel. The original Codex window remains unchanged, and the new window receives the Taskboard sidebar entry. If port `9231` is occupied, use another port in both commands.
-
-### Recommended: launch an independent Taskboard window with one command
-
-Keep existing Codex windows open and run:
-
-```bash
-CODEX_TASKBOARD_HOST=127.0.0.1 npm run codex
-```
-
-This starts the local Taskboard service when needed. It reuses an open Codex with a reachable CDP renderer, opens Taskboard in the native browser panel of an ordinary Codex without CDP, or launches the official macOS Codex app with an independent profile and loopback-only port `9231` when no Codex is open. It injects a native-looking Taskboard entry after Plugins when CDP is available and keeps watching both the service and replacement renderers. Keep this command running while using the embedded panel. The launcher does not modify `ChatGPT.app` or its `app.asar`.
-
-The source launcher writes its authenticated endpoint to `.data/launcher-runtime.json`. A `taskctl` command installed with `npm link` reads this file by default, so a normal shell and a Codex task opened from the panel use the same Taskboard service without an extra environment variable.
-
-### macOS App: open and inject without a terminal
-
-For Tauri development, run:
-
-```bash
-npm run app:dev
-```
-
-To build the local App and DMG, install the two Rust targets once, then run the build:
-
-```bash
-rustup target add aarch64-apple-darwin x86_64-apple-darwin
-npm run app:build
-```
-
-Open `src-tauri/target/universal-apple-darwin/release/bundle/macos/Codex Taskboard.app` from Finder. The DMG is in `src-tauri/target/universal-apple-darwin/release/bundle/dmg/`. If you only want the stable App, download the current DMG from [GitHub Releases](https://github.com/chuspeeism/dashi-taskboard/releases/latest).
-
-The App contains its own Node runtime, Taskboard service, built web UI, Skill, CLI wrapper, and injection script. It starts the service, reuses an open Codex with a reachable CDP renderer, opens Taskboard in the native browser panel of an ordinary Codex without CDP, or launches the official Codex app when no Codex is open. It waits for the renderer, injects the sidebar entry when CDP is available, and opens the panel without showing a terminal window. The App can be copied away from this checkout; the target Mac only needs the official Codex app and does not need this repository, a system Node installation, or a separate Codex CLI installation. Taskboard data is stored in `~/Library/Application Support/Codex Taskboard`, and launcher output is written to `~/Library/Logs/Codex Taskboard/codex-taskboard-launcher.log`.
-
-### Linux App: Ubuntu 24.04 x64 packages
-
-The first Linux desktop release supports Ubuntu 24.04 LTS on x64 only. Install the official ChatGPT desktop `.deb` first and confirm that `chatgpt` opens it. Then download either the Codex Taskboard `.deb` or `.AppImage` from [GitHub Releases](https://github.com/chuspeeism/dashi-taskboard/releases/latest). Replace `<file>` below with the downloaded filename.
-
-Install the `.deb` package:
-
-```bash
-sudo apt install ./<file>.deb
-```
-
-Or run the AppImage:
-
-```bash
-chmod +x ./<file>.AppImage
-./<file>.AppImage
-```
-
-To build both packages on Ubuntu 24.04 x64, run:
+## Development
 
 ```bash
 npm ci
-npm run app:build:linux:x64
-```
-
-This first release does not support ARM64, Fedora, RPM packages, or other Linux distributions.
-
-### Windows code signing
-
-For official Windows releases after the application is approved: **Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).** Current Windows CI artifacts remain unsigned until that approval. See the [Code signing policy](docs/code-signing-policy.md), [Privacy policy](PRIVACY.md), and [Windows uninstall instructions](docs/windows-uninstall.md).
-
-The local build uses ad-hoc code signing for direct verification. A public macOS download still needs Developer ID signing and Apple notarization.
-
-### Windows App: tray launcher and bundled Taskboard
-
-Install the official Codex App from the Microsoft Store. To build the current-user NSIS installer on Windows x64, run:
-
-```powershell
-npm ci
-npm run app:build:windows
-```
-
-The installer is written to `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/`. It installs a tray launcher, bundled Node runtime, local service, built web UI, Skill, `taskctl.cmd`, and injection script. Taskboard data is stored in `%APPDATA%\Codex Taskboard`; logs are stored in `%LOCALAPPDATA%\Codex Taskboard\Logs`; the Skill is copied to `%USERPROFILE%\.agents\skills\manage-taskboard`.
-
-Windows CI artifacts are intentionally unsigned and do not auto-update. Review [the code-signing policy](docs/code-signing-policy.md) before distributing a build. See [Windows uninstall](docs/windows-uninstall.md) for retained-data behavior.
-
-Codex 26.715.52143 ships a renderer CSP that blocks arbitrary HTTP iframes. The launcher therefore enables CDP CSP bypass, reloads that renderer once, installs the document-start script, and waits until the Taskboard OOPIF is actually loaded. CDP is unauthenticated to other processes on the same machine, so only run trusted local code while the launcher is active.
-
-To inject into a Codex instance that was already launched with CDP by another method, run:
-
-```bash
-npm run codex:inject -- --port 9229 --open
-```
-
-This command also stays resident so the injected tab can restart Taskboard after a service exit. Stop it with `Ctrl-C`.
-
-The script adds a Taskboard entry to the Codex sidebar and renders the iframe across Codex's complete main workspace, including the contextual titlebar area so Taskboard's own header does not leave an empty strip. That full rectangular header is placed above Electron's draggable layer and marked `no-drag`; because the native contextual actions are suppressed while Taskboard is active, its own actions use their normal edge padding without an artificial right-side gap. The native sidebar stays mounted, while the previous page selection and contextual header are temporarily suppressed; choosing another Codex page restores them.
-
-“在对话中打开” selects the corresponding native Codex project when one is available and opens an unsent native composer with an `e-taskboard` instruction and the issue's actual identifier. The installed Skill is selected implicitly from that instruction, so the composer does not add a `$manage-taskboard` mention. A conversation is attributed only after it actually processes the issue: `taskctl` reads Codex's `CODEX_THREAD_ID` and records that ID on the issue or comment mutation. Recorded IDs are clickable through Codex's native route bridge. Each issue can bind either one Git branch or one worktree; the options are scanned from the selected Codex project's repository instead of being typed by hand. The integration uses Codex's existing project, composer, and route markers; it does not patch React, replace `fetch`, load private chunks, or edit Codex data files.
-
-To use a different UI origin, set `window.__CODEX_TASKBOARD_URL__` before the user script runs.
-
-## Configuration
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `CODEX_TASKBOARD_HOST` | `0.0.0.0` | HTTP bind address; use `127.0.0.1` to disable LAN access |
-| `CODEX_TASKBOARD_PORT` | `47823` | Local HTTP port |
-| `CODEX_TASKBOARD_TRUSTED_ORIGINS` | unset | Comma-separated exact HTTPS origins allowed through a loopback reverse tunnel |
-| `CODEX_TASKBOARD_DATA_DIR` | `.data` | SQLite data directory |
-| `CODEX_TASKBOARD_URL` | `http://127.0.0.1:47823` | CLI API origin |
-
-`npm start` prints both the local URL and the available LAN URLs. Teammates on the same trusted network can open one of those LAN URLs and use the same taskboard service. Task, comment, and attachment changes are broadcast to every open client through server-sent events; reconnecting clients perform a full refresh so changes made while disconnected are not missed. A teammate using `taskctl` can point it at the shared service with `CODEX_TASKBOARD_URL=http://<host-ip>:47823`.
-
-LAN mode has no account authentication: anyone on the trusted local network who can reach the URL can read and write the taskboard. Public internet and cloud deployment require an authenticated deployment boundary.
-
-For a reverse tunnel that connects to the local listener, set `CODEX_TASKBOARD_TRUSTED_ORIGINS` to the tunnel's public HTTPS origin, for example `https://board.example.test`. Multiple origins are comma-separated. The variable cannot be empty, and duplicate origins (including normalized forms such as a trailing slash or default HTTPS port) are rejected at startup. Entries must otherwise be exact HTTPS origins; paths, queries, fragments, credentials, and wildcards are rejected. A reverse proxy or tunnel can preserve that public `Host`: Taskboard derives its canonical HTTPS origin and requires an exact configured match. If the browser supplies an `Origin`, that header is validated independently; the proxy must preserve it rather than fabricate one. Forwarded headers are not used for either decision. Configured public hosts and trusted origins can use ordinary Taskboard HTTP and realtime endpoints, but device-local capability routes remain unavailable even though the tunnel socket is loopback. Requests using only direct local or private-LAN hosts and origins keep their existing behavior.
-
-## Share through Cloudflare
-
-For two trusted collaborators, the taskboard can run on Cloudflare with Worker Static Assets and API routes, D1 as the authoritative business database, and a private R2 bucket for attachments. The deployment uses HTTPS Basic Authentication with a shared password and refreshes open boards after a global revision changes.
-
-Each device keeps its own project checkout mapping and continues to use a local companion for Codex, Git/worktree, Skill, and MCP capabilities. Cloud mode never falls back to or double-writes the local SQLite database.
-
-See [Cloud collaboration](docs/cloud-collaboration.md) for owner deployment, existing GitHub installation setup, password rotation, local path mapping, and the one-time local-data migration flow.
-
-## Verify
-
-```bash
+npm run build:web
 npm run check
 ```
 
-This runs TypeScript checking, a production frontend build, the component tests, and the server/CLI/injection test suite.
+`npm run dev` starts the Vite UI with live reload. The standalone service itself runs with `node server/taskdock-server.mjs`; see the [local Node.js example](docs/taskdock-deployment.md#local-nodejs-example).
 
-## Task Markdown
+## Markdown
 
-Task descriptions and comments support GFM, including tables and task lists. Fenced `mermaid` blocks are rendered as read-only diagrams after the viewer loads; the diagram source remains available when rendering fails. Markdown HTML comments, such as `<!-- trace-analysis:v1 ... -->`, are hidden from the rendered document. Raw HTML is not enabled.
+Task descriptions, comments, and results support GFM, including tables and task lists. Fenced `mermaid` blocks are rendered as read-only diagrams after the viewer loads; the diagram source remains available when rendering fails. Markdown HTML comments, such as `<!-- trace-analysis:v1 ... -->`, are hidden from the rendered document. Raw HTML is not enabled.
 
-## Acknowledgements
+## Upstream and license
+
+TaskDock is a fork of [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard), originally built by [@chuspeeism](https://github.com/chuspeeism), and remains Apache-2.0 licensed under the [same license](LICENSE). This repository is maintained at [ARay-lab/TaskDock](https://github.com/ARay-lab/TaskDock).
+
+The standalone TaskDock service, its Docker deployment, and the Agent identity model are maintained here. The Codex integration surface is inherited from upstream; follow [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard) for the original local board and its Codex-specific updates.
 
 Thanks to [Lingshan21](https://github.com/Lingshan21) for:
 
