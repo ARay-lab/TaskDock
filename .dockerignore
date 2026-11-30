@@ -1,5 +1,9 @@
 .git
 .worktrees
+**/.env
+**/.env.*
+agentboard-data
+taskdock-data
 node_modules
 dist
 .data
