@@ -1033,7 +1033,7 @@
   font-size: 13px;
 }
 
-.agentboard-app .dashboard-codex-summary {
+.agentboard-app .dashboard-project-summary {
   min-height: 100px;
   align-self: center;
   margin: 0;
@@ -1050,14 +1050,10 @@
   background: transparent;
 }
 
-.agentboard-app .dashboard-codex-summary p {
+.agentboard-app .dashboard-project-summary p {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.8;
-}
-
-.agentboard-app .dashboard-codex-mark {
-  display: none;
 }
 
 .agentboard-app .dashboard-metrics {
@@ -2001,7 +1997,7 @@
   }
 
   .agentboard-app .dashboard-heading,
-  .agentboard-app .dashboard-codex-summary {
+  .agentboard-app .dashboard-project-summary {
     grid-column: span 1;
     min-height: auto;
   }

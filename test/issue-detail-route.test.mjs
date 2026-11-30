@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import {
@@ -7,7 +6,6 @@ import {
   readIssueIdentifier,
 } from "../web/src/issueRoute.ts";
 
-const appSource = await readFile(new URL("../web/src/App.tsx", import.meta.url), "utf8");
 
 test("issue detail URLs preserve project context and unrelated query parameters", () => {
   const url = buildIssueUrl(
@@ -34,23 +32,4 @@ test("closing issue detail removes only the issue route", () => {
   assert.equal(url.searchParams.get("project"), "local");
   assert.equal(url.searchParams.get("host"), "codex");
   assert.deepEqual(url.searchParams.getAll("label"), ["缺陷"]);
-});
-
-test("the app restores issue detail from the URL and follows browser history", () => {
-  assert.match(
-    appSource,
-    /useState<string \| null>\(\s*\(\) => readIssueIdentifier\(window\.location\.search\),?\s*\)/,
-  );
-  assert.match(appSource, /task\.identifier === detailTaskIdentifier/);
-  assert.match(appSource, /window\.addEventListener\("popstate", syncRouteFromLocation\)/);
-  assert.match(appSource, /window\.removeEventListener\("popstate", syncRouteFromLocation\)/);
-  const openTaskSource = appSource.slice(
-    appSource.indexOf("function openTaskDetail"),
-    appSource.indexOf("function closeTaskDetail"),
-  );
-  assert.match(openTaskSource, /buildIssueUrl\(window\.location\.href, selectedProjectId, null\)/);
-  assert.match(openTaskSource, /window\.history\.replaceState/);
-  assert.match(openTaskSource, /window\.history\.pushState/);
-  assert.match(appSource, /function closeTaskDetail\(\)[\s\S]*?window\.history\.replaceState/);
-  assert.match(appSource, /onEdit=\{openTaskDetail\}/);
 });

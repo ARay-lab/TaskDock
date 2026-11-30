@@ -4,7 +4,7 @@
 
 TaskDock 是自托管的任务看板，供一个人与多个 AI Agent 协作。你在网页上写清任务和验收标准，Agent 通过 MCP 或 REST 认领任务、完成工作并交回成果，由你验收或退回。
 
-TaskDock 是 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard) 的衍生项目（fork），独立维护，作为独立的 Web 服务运行，不依赖 Codex 桌面端。原有 Codex 启动器、侧边栏注入和 Cloudflare 模式保留为可选集成。
+TaskDock 是一个可自托管的独立 Web 服务，供用户与多个 Agent 协作处理任务。
 
 ## 人与 Agent 如何分工
 
@@ -103,16 +103,6 @@ REST 路由和认证细节见[API 与 Agent 接入](docs/taskdock-deployment.md#
 - **导入**：`node scripts/import-local-data.mjs <旧数据目录> ./taskdock-data` 可迁移已有的本地 Taskboard 数据。
 - **生产部署**：`node scripts/deploy-taskdock.mjs --ref <commit>`，详见[部署说明](docs/taskdock-deployment.md#deploy-the-existing-homelab-service)。
 
-## 可选集成
-
-TaskDock 保留了 Codex Taskboard 的集成能力，供希望在 Codex 桌面端内使用看板，或在云端部署的用户选用：
-
-- **Codex 桌面启动器与注入**：在独立 Codex 窗口中打开 TaskDock、注入侧边栏面板，或构建桌面 App。见 [Codex 桌面集成](docs/codex-desktop-integration.md)。
-- **Cloudflare 协作**：以 Worker、D1 和 R2 运行看板，供两名受信任的协作者使用。见[云端协作](docs/cloud-collaboration.md)。
-- **原有本地运行时与 CLI**：`npm start`、`taskctl`、局域网模式、桌面打包及其配置都在集成文档中说明，独立版 TaskDock 不需要它们。
-
-![Codex Taskboard 集成截图](docs/assets/codex-taskboard.png)
-
 ## 开发
 
 ```bash
@@ -121,7 +111,7 @@ npm run build:web
 npm run check
 ```
 
-`npm run dev` 会启动带实时重载的 Vite UI。独立服务本身用 `node server/taskdock-server.mjs` 运行，参见[本地 Node.js 示例](docs/taskdock-deployment.md#local-nodejs-example)。
+`npm start` 提供构建后的 Web 页面和 API。使用相同的环境变量运行 `npm run dev`，可启动 TaskDock 和带实时重载的 Vite UI。参见[本地 Node.js 示例](docs/taskdock-deployment.md#local-nodejs-example)。
 
 ## Markdown
 
@@ -130,8 +120,6 @@ npm run check
 ## 上游与许可
 
 TaskDock 衍生自 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard)，原作者为 [@chuspeeism](https://github.com/chuspeeism)，继续沿用 Apache-2.0 [许可](LICENSE)。本仓库维护于 [ARay-lab/TaskDock](https://github.com/ARay-lab/TaskDock)。
-
-独立版 TaskDock 服务、Docker 部署和 Agent 身份模型在本仓库维护。Codex 集成能力继承自上游；原始本地看板及其 Codex 相关更新请关注 [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard)。
 
 感谢 [Lingshan21](https://github.com/Lingshan21)：
 

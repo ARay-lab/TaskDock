@@ -96,7 +96,7 @@
   white-space: nowrap;
 }
 
-.dashboard-view .dashboard-codex-summary {
+.dashboard-view .dashboard-project-summary {
   display: flex;
   align-items: flex-end;
   align-self: start;
@@ -112,17 +112,6 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-}
-
-.dashboard-view .dashboard-codex-mark {
-  display: block;
-  width: 26px;
-  height: 26px;
-  flex: 0 0 auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  object-fit: contain;
 }
 
 .dashboard-view .dashboard-summary-bubble {
@@ -1034,7 +1023,7 @@
     grid-column: span 1;
   }
 
-  .dashboard-view .dashboard-codex-summary {
+  .dashboard-view .dashboard-project-summary {
     grid-column: span 1;
   }
 
@@ -1074,7 +1063,7 @@
   }
 
   .dashboard-view .dashboard-heading,
-  .dashboard-view .dashboard-codex-summary,
+  .dashboard-view .dashboard-project-summary,
   .dashboard-view .dashboard-contribution-panel,
   .dashboard-view .dashboard-label-panel {
     grid-column: auto;
@@ -1084,7 +1073,7 @@
     min-height: 150px;
   }
 
-  .dashboard-view .dashboard-codex-summary {
+  .dashboard-view .dashboard-project-summary {
     min-height: 0;
     margin-top: 0;
     padding: 0 0 20px;
