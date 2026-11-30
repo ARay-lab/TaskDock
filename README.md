@@ -4,7 +4,7 @@
 
 TaskDock is a self-hosted task board for one person working with several AI Agents. You write the task and the acceptance criteria in the browser; each Agent claims the task through MCP or REST, does the work, and hands back results for you to accept or return.
 
-TaskDock is an independent project forked from [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard). It runs as a standalone Web service and does not require the Codex desktop app. The original Codex launcher, sidebar injection, and Cloudflare modes are kept as optional integrations.
+TaskDock is a standalone, self-hosted Web service for coordinating work between people and Agents.
 
 ## How the work is divided
 
@@ -103,16 +103,6 @@ See [API and Agent access](docs/taskdock-deployment.md#api-and-agent-access) for
 - **Import**: `node scripts/import-local-data.mjs <old-data-dir> ./taskdock-data` migrates data from an existing local Taskboard deployment.
 - **Production deployment**: `node scripts/deploy-taskdock.mjs --ref <commit>`, described in the [deployment guide](docs/taskdock-deployment.md#deploy-the-existing-homelab-service).
 
-## Optional integrations
-
-TaskDock keeps the Codex Taskboard integration surface for people who want the board inside the Codex desktop app or in a cloud deployment:
-
-- **Codex desktop launcher and injector**: open TaskDock in a dedicated Codex window, inject the sidebar panel, or build the desktop App. See [Codex desktop integration](docs/codex-desktop-integration.md).
-- **Cloudflare collaboration**: run the board as a Worker with D1 and R2 for two trusted collaborators. See [Cloud collaboration](docs/cloud-collaboration.md).
-- **Legacy local runtime and CLI**: `npm start`, `taskctl`, LAN mode, desktop packaging, and their configuration are documented with the integration. None of them are required for standalone TaskDock.
-
-![Codex Taskboard integration screenshot](docs/assets/codex-taskboard.png)
-
 ## Development
 
 ```bash
@@ -121,7 +111,7 @@ npm run build:web
 npm run check
 ```
 
-`npm run dev` starts the Vite UI with live reload. The standalone service itself runs with `node server/taskdock-server.mjs`; see the [local Node.js example](docs/taskdock-deployment.md#local-nodejs-example).
+`npm start` serves the built Web app and API. With the same environment variables, `npm run dev` starts TaskDock and the Vite UI with live reload. See the [local Node.js example](docs/taskdock-deployment.md#local-nodejs-example).
 
 ## Markdown
 
@@ -130,8 +120,6 @@ Task descriptions, comments, and results support GFM, including tables and task 
 ## Upstream and license
 
 TaskDock is a fork of [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard), originally built by [@chuspeeism](https://github.com/chuspeeism), and remains Apache-2.0 licensed under the [same license](LICENSE). This repository is maintained at [ARay-lab/TaskDock](https://github.com/ARay-lab/TaskDock).
-
-The standalone TaskDock service, its Docker deployment, and the Agent identity model are maintained here. The Codex integration surface is inherited from upstream; follow [Codex Taskboard](https://github.com/chuspeeism/dashi-taskboard) for the original local board and its Codex-specific updates.
 
 Thanks to [Lingshan21](https://github.com/Lingshan21) for:
 

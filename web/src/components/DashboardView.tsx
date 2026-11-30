@@ -270,14 +270,13 @@ function DashboardSummary({
   }, [animateSummaryOnMount, projectId, summary, summaryReady]);
 
   return (
-    <section className="dashboard-codex-summary" aria-label={text("Codex 项目总结", "Codex project summary")}>
+    <section className="dashboard-project-summary" aria-label={text("项目摘要", "Project overview")}>
       <div className="dashboard-summary-bubble">
         <p
           className={summaryTyping ? "is-typing" : undefined}
-          aria-label={summaryReady ? summary : text("Codex 正在整理项目总结", "Codex is preparing the project summary")}
+          aria-label={summaryReady ? summary : text("正在整理项目摘要", "Preparing the project overview")}
         >{displayedSummary}</p>
       </div>
-      <img className="dashboard-codex-mark" src="codex-agent-logo.png" alt="" aria-hidden="true" />
     </section>
   );
 }

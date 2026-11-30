@@ -8854,18 +8854,8 @@ kbd {
   background: var(--bg);
 }
 
-.dashboard-codex-summary {
+.dashboard-project-summary {
   grid-template-columns: 38px minmax(0, 1fr) 36px;
-}
-
-.dashboard-codex-mark {
-  place-items: center;
-  color: var(--accent);
-}
-
-.dashboard-codex-mark svg {
-  width: 20px;
-  height: 20px;
 }
 
 @keyframes dashboard-codex-pulse {
@@ -9743,7 +9733,7 @@ kbd {
   .board-toolbar { overflow: hidden; }
   .view-tabs { gap: 2px; overflow-x: auto; scrollbar-width: none; }
   .view-tabs::-webkit-scrollbar { display: none; }
-  .dashboard-codex-summary {
+  .dashboard-project-summary {
     grid-template-columns: 34px minmax(0, 1fr) 34px;
   }
   .dashboard-contribution-panel,
