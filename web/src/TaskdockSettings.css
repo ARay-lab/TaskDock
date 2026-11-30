@@ -61,6 +61,7 @@
 .settings-connection a { display: inline-block; margin-top: 18px; color: var(--accent); font-size: 13px; }
 .settings-dialog-backdrop .settings-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 28px; }
 .settings-dialog-backdrop .settings-dialog footer { margin-top: 12px; }
+.settings-task-count-unit { display: none; }
 @media (max-width: 850px) {
   .agentboard-app .taskdock-settings.settings-layout { padding: 0 20px 36px; }
   .settings-table, .settings-table tbody { display: block; }
@@ -71,7 +72,7 @@
   .settings-table td:last-child { grid-column: 1 / -1; }
   .settings-table .taskdock-item-actions { justify-content: flex-start; }
   .settings-table .taskdock-item-actions button, .settings-table .taskdock-key-row button { min-height: 44px; }
-  .settings-task-count::after { content: " 个任务"; }
+  .settings-task-count-unit { display: inline; }
   .settings-agent-table td:nth-child(2) { grid-column: 1 / -1; }
 }
 @media (max-width: 500px) {

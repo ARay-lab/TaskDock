@@ -729,7 +729,7 @@ export function DashboardView({
         taskdockMode
           ? `所有项目共有 ${tasks.length} 个任务，${completedTasks.length} 个已完成，${activeTasks.length} 个尚未结束；当前 ${tasks.filter((task) => task.status === "blocked").length} 个遇到阻碍，${overdueTasks.length} 个已逾期。`
           : `所有项目共有 ${tasks.length} 个议题，${completedTasks.length} 个已完成，${activeTasks.length} 个尚未结束；当前 ${tasks.filter((task) => task.status === "blocked").length} 个遇到阻碍，${overdueTasks.length} 个已逾期。`,
-        `Across all projects, ${tasks.length} issues are tracked: ${completedTasks.length} completed and ${activeTasks.length} still open; ${tasks.filter((task) => task.status === "blocked").length} are blocked and ${overdueTasks.length} overdue.`,
+        `Across all projects, ${tasks.length} ${taskdockMode ? "tasks" : "issues"} are tracked: ${completedTasks.length} completed and ${activeTasks.length} still open; ${tasks.filter((task) => task.status === "blocked").length} are blocked and ${overdueTasks.length} overdue.`,
       )
     : summaryOverride ?? projectSummary?.summary
       ?? (projectSummary?.refreshing
@@ -752,16 +752,16 @@ export function DashboardView({
   const summaryDate = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric" }).format(today);
   const summary = text(
     `${greeting}，${currentUser.name}，今天是${summaryDate}，${summaryBody}`,
-    `${greeting}, ${currentUser.name}. Today is ${summaryDate}. ${summaryBody}`,
+    `${greeting}${taskdockMode ? "" : `, ${currentUser.name}`}. Today is ${summaryDate}. ${summaryBody}`,
   );
   const summaryReady = isAllProjects || summaryOverride !== undefined || projectSummary !== null || summaryLoadFailed;
   const nonCanceledCount = tasks.filter((task) => task.status !== "canceled").length;
   const completionCaption = taskdockMode
     ? projectCompletion.parentCount > 0
       ? projectCompletion.parentCount === nonCanceledCount
-        ? `${completedTasks.length} / ${projectCompletion.parentCount} 个任务已完成`
-        : `${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层任务完成 · ${completedTasks.length} 个任务已完成`
-      : "暂无可计算的任务"
+        ? text(`${completedTasks.length} / ${projectCompletion.parentCount} 个任务已完成`, `${completedTasks.length} / ${projectCompletion.parentCount} tasks complete`)
+        : text(`${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层任务完成 · ${completedTasks.length} 个任务已完成`, `${projectCompletion.completedParents}/${projectCompletion.parentCount} top-level tasks complete · ${completedTasks.length} tasks complete`)
+      : text("暂无可计算的任务", "No tasks to calculate")
     : text(
         projectCompletion.parentCount > 0
           ? `${projectCompletion.completedParents}/${projectCompletion.parentCount} 个顶层议题完成 · ${completedTasks.length} 个议题已完成`
@@ -836,7 +836,7 @@ export function DashboardView({
           </section>
 
           <section className="dashboard-panel dashboard-primary-panel dashboard-attention-panel">
-            <header><span>{taskdockMode ? "待确认与阻塞" : text("需要关注（未读、阻塞）", "Needs attention (unread, blocked)")}</span></header>
+            <header><span>{taskdockMode ? text("待确认与阻塞", "In review and blocked") : text("需要关注（未读、阻塞）", "Needs attention (unread, blocked)")}</span></header>
             <div className="dashboard-task-list">
               {attentionItems.length ? attentionItems.map((task) => (
                 <button
@@ -858,13 +858,13 @@ export function DashboardView({
                   <small>{taskdockMode ? (task.externalKey ?? task.identifier) : `ID: ${task.externalKey ?? task.identifier}`}</small>
                 </button>
               )) : (
-                <div className="dashboard-empty">{taskdockMode ? "当前没有待确认或阻塞的任务" : text("当前没有需要关注的议题", "No issues need attention")}</div>
+                <div className="dashboard-empty">{taskdockMode ? text("当前没有待确认或阻塞的任务", "No tasks in review or blocked") : text("当前没有需要关注的议题", "No issues need attention")}</div>
               )}
             </div>
           </section>
 
           <section className="dashboard-panel dashboard-primary-panel dashboard-running-panel">
-            <header><span>{taskdockMode ? "Agent 正在处理" : text("运行中对话", "Active conversations")}</span></header>
+            <header><span>{taskdockMode ? text("Agent 正在处理", "Agents at work") : text("运行中对话", "Active conversations")}</span></header>
             <div className="dashboard-task-list">
               {runningTasks.length ? runningTasks.map((task) => (
                 <article
@@ -886,7 +886,7 @@ export function DashboardView({
                   <div className="dashboard-running-footer">
                     <span className="task-processing is-running">
                       <img className="task-processing-glyph" src={processingAnimation} alt="" aria-hidden="true" />
-                      <span className="task-processing-label">{taskdockMode && task.claimedBy?.name ? `${task.claimedBy.name} 处理中…` : text("正在处理…", "Processing…")}</span>
+                      <span className="task-processing-label">{taskdockMode && task.claimedBy?.name ? text(`${task.claimedBy.name} 处理中…`, `${task.claimedBy.name} is working…`) : text("正在处理…", "Processing…")}</span>
                     </span>
                     {!taskdockMode && <TaskConversationMenu
                       conversations={presentations[task.id].conversations}
@@ -895,7 +895,7 @@ export function DashboardView({
                   </div>
                 </article>
               )) : (
-                <div className="dashboard-empty">{taskdockMode ? "当前没有 Agent 正在处理的任务" : text("当前没有运行中的对话", "No active conversations")}</div>
+                <div className="dashboard-empty">{taskdockMode ? text("当前没有 Agent 正在处理的任务", "No tasks being worked on by agents") : text("当前没有运行中的对话", "No active conversations")}</div>
               )}
             </div>
           </section>
@@ -956,7 +956,7 @@ export function DashboardView({
                     <span style={{ gridRow: 4 }}>{text("三", "W")}</span>
                     <span style={{ gridRow: 6 }}>{text("五", "F")}</span>
                   </div>
-                  <div className="dashboard-contribution-grid" aria-label={taskdockMode ? "过去一年任务贡献图" : text("过去一年议题贡献图", "Issue contributions over the past year")}>
+                  <div className="dashboard-contribution-grid" aria-label={taskdockMode ? text("过去一年任务贡献图", "Task contributions over the past year") : text("过去一年议题贡献图", "Issue contributions over the past year")}>
                     {contributionWeeks.flat().map((day) => {
                       const level = day.count === 0
                         ? 0
@@ -1004,7 +1004,7 @@ export function DashboardView({
                   <time>{taskdockMode ? `${task.externalKey ?? task.identifier} · ${shortDate(task.dueDate!, locale)}` : `ID: ${task.externalKey ?? task.identifier} | ${shortDate(task.dueDate!, locale)}`}</time>
                 </button>
               )) : (
-                <div className="dashboard-empty">{taskdockMode ? "近期没有到期任务" : text("近期没有到期议题", "No issues are due soon")}</div>
+                <div className="dashboard-empty">{taskdockMode ? text("近期没有到期任务", "No tasks are due soon") : text("近期没有到期议题", "No issues are due soon")}</div>
               )}
             </div>
           </section>
