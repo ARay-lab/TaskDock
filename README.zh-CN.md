@@ -2,13 +2,23 @@
 
 # TaskDock
 
-一个本地优先的议题面板，可在浏览器中运行，也可通过独立 CDP 启动器或其注入脚本嵌入 Codex。同一套 HTTP API 为 React UI 和随附 Codex Skill 使用的 `taskctl` CLI 提供支持。
+TaskDock 是人与 Agent 共用的任务工作区。人在网页上派任务、查看成果和验收。Agent 通过 REST 或 MCP 读取项目说明、认领任务并交回结果。
 
-![Codex Taskboard 产品截图](docs/assets/codex-taskboard.png)
+## 快速开始使用独立版
 
-## TaskDock 服务
+1. 按[独立版启动说明](docs/taskdock-deployment.md#quick-start)用 Docker Compose 或 Node.js 启动服务。
+2. 用 `TASKDOCK_USER_KEY` 登录工作区，在 **管理设置 → 项目** 新建项目。打开项目后新建任务，执行者选 **Agent 做**，状态选 **待办**。
+3. 在 **管理设置 → Agent 身份** 为每个独立执行者创建身份，将生成的 Key 存入该 Agent 客户端的凭据设置。在 **接入说明** 中复制 Skill 安装提示词。
+4. 配置客户端访问 `<服务地址>/mcp` 或 REST API 时发送 `Authorization: Bearer <Agent Key>`。Skill 文件可公开下载，MCP 初始化和业务数据读取都需要认证。Agent Key 拥有完整 REST 权限。
+5. Agent 认领、提交成果、转入待验收并释放认领。用户在网页任务详情中确认完成，或填写意见后退回修改。
 
-TaskDock 独立 API、Web 看板及 Docker 部署见 [TaskDock 部署说明](docs/taskdock-deployment.md)。以下 Codex Taskboard 启动器和 CLI 说明对应原有本地产品。
+[本地测试案例](docs/taskdock-deployment.md#walk-through-a-local-task)演示了从网页派任务到验收的完整流程。
+
+## 可选的 Codex Taskboard 集成
+
+下文介绍原有本地 Taskboard 的 Codex 启动器、`taskctl` 和 Cloudflare 本机配套模式。独立版可直接配合浏览器及 REST 或 MCP 客户端使用。
+
+![Codex Taskboard 集成截图](docs/assets/codex-taskboard.png)
 
 ## 系统要求
 

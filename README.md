@@ -2,13 +2,23 @@
 
 # TaskDock
 
-A local-first issue board that runs in a browser and can be embedded in Codex through the standalone CDP launcher or its injection script. The same HTTP API powers the React UI and the `taskctl` CLI used by the bundled Codex Skill.
+TaskDock is a shared task workspace for people and Agents. Create tasks and review results in the Web board. Agents use REST or MCP to read project instructions, claim work, and hand back results.
 
-![Codex Taskboard product screenshot](docs/assets/codex-taskboard.png)
+## Start standalone TaskDock
 
-## TaskDock service
+1. Follow the [standalone quick start](docs/taskdock-deployment.md#quick-start) to run TaskDock with Docker Compose or Node.js.
+2. Log in to the Web workspace with `TASKDOCK_USER_KEY`. In **管理设置 → 项目** (Settings → Projects), create a project. Open it and create a task with **Agent 做** (Agent) as the executor and **待办** (To do) as the status.
+3. In **管理设置 → Agent 身份** (Settings → Agent identities), create one identity per independent executor. Copy the issued Key into that Agent client's credential settings. Under **接入说明** (Connection instructions), copy the Skill installation instructions.
+4. Configure the client to send `Authorization: Bearer <Agent Key>` to `<server-url>/mcp` or the REST API. The Skill file is public. MCP initialization and business data reads require authentication, and Agent Keys have full REST permissions.
+5. The Agent claims the task, submits its result, moves the task to `in_review`, and releases the claim. Open the task in the Web board to accept it or return it with feedback.
 
-TaskDock's standalone API, Web dashboards and management settings, and Docker deployment are documented in [TaskDock deployment](docs/taskdock-deployment.md). The existing Codex Taskboard launcher and CLI instructions below describe the original local product.
+Follow the [local walkthrough](docs/taskdock-deployment.md#walk-through-a-local-task) for an example from task creation through review.
+
+## Optional Codex Taskboard integration
+
+The rest of this README covers the original local Taskboard, including the Codex launcher, `taskctl`, and the Cloudflare companion mode. Standalone TaskDock works directly in the browser with REST and MCP clients.
+
+![Codex Taskboard integration screenshot](docs/assets/codex-taskboard.png)
 
 ## Requirements
 
